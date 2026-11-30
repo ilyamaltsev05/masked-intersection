@@ -23,6 +23,7 @@
 
 # Существующие сейчас группы экспериментов: yago-2s, wikidata, pokec
 
+
 [[yago-2s]]
 name = ""
 alphabeth_size = 64
