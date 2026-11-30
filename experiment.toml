@@ -1,0 +1,48 @@
+# Описание формата TOML для экспериментов:
+# Весь файл задаёт таблицу, ключи которой --- группа экспериментов (по имени датасета),
+# его элементы --- массив конкретных прогонов-таблиц на датасете с регулярным запросом к графу.
+# Каждый прогон --- таблица из:
+#           человекочитаемое имя конкретного эксперимента,
+#           размер алфавита,
+#           путь до декомпозиции графа,
+#           путь до декомпозиции запроса,
+#           путь до места сохранения логов (время и heaptrack файл)
+
+# Для наглядности представление словарём Python:
+# {
+#   'yago-2s': [
+#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
+#   ],
+#   'wikidata': [
+#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
+#   ],
+#   'pokec': [
+#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
+#   ]
+# }
+
+# Существующие сейчас группы экспериментов: yago-2s, wikidata, pokec
+
+[[yago-2s]]
+name = ""
+alphabeth_size = 64
+graph_dir = ""
+query_dir = ""
+time_output = ""
+memory_output = ""
+
+[[wikidata]]
+name = ""
+alphabeth_size = 64
+graph_dir = ""
+query_dir = ""
+time_output = ""
+memory_output = ""
+
+[[pokec]]
+name = ""
+alphabeth_size = 64
+graph_dir = ""
+query_dir = ""
+time_output = ""
+memory_output = ""
