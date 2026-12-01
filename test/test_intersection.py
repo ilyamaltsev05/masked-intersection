@@ -25,12 +25,12 @@ def run_intersection(a, b, w):
     args = [
         INTERSECTION,
         "2",
-        f"{NFA_DIV_DIR}/{a}/1.txt",
-        f"{NFA_DIV_DIR}/{a}/2.txt",
-        f"{NFA_DIV_DIR}/{b}/1.txt",
-        f"{NFA_DIV_DIR}/{b}/2.txt",
-        f"{NFA_DIV_DIR}/{a}/states.txt",
-        f"{NFA_DIV_DIR}/{b}/states.txt",
+        f"{NFA_DIV_DIR}/{a}/1.mtx",
+        f"{NFA_DIV_DIR}/{a}/2.mtx",
+        f"{NFA_DIV_DIR}/{b}/1.mtx",
+        f"{NFA_DIV_DIR}/{b}/2.mtx",
+        f"{NFA_DIV_DIR}/{a}/states.mtx",
+        f"{NFA_DIV_DIR}/{b}/states.mtx",
         out,
     ]
     p = sb.run(args, capture_output=True, text=True)
@@ -66,9 +66,9 @@ def mtx_to_automaton(f):
 def load_automaton(name):
     d = f"{NFA_DIV_DIR}/{name}/"
 
-    m0 = scipy.io.mmread(f"{d}/1.txt", spmatrix=True).tocoo()
-    m1 = scipy.io.mmread(f"{d}/2.txt", spmatrix=True).tocoo()
-    st = scipy.io.mmread(f"{d}/states.txt", spmatrix=True).tocoo()
+    m0 = scipy.io.mmread(f"{d}/1.mtx", spmatrix=True).tocoo()
+    m1 = scipy.io.mmread(f"{d}/2.mtx", spmatrix=True).tocoo()
+    st = scipy.io.mmread(f"{d}/states.mtx", spmatrix=True).tocoo()
 
     automaton = EpsilonNFA()
     for r, c in zip(m0.row, m0.col):

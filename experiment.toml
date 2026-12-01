@@ -6,7 +6,7 @@
 #           размер алфавита,
 #           путь до декомпозиции графа,
 #           путь до декомпозиции запроса,
-#           путь до места сохранения логов (время и heaptrack файл)
+#           путь до места сохранения логов (время и heaptrack файл для каждого прогона)
 
 # Для наглядности представление словарём Python:
 # {
@@ -23,6 +23,13 @@
 
 # Существующие сейчас группы экспериментов: yago-2s, wikidata, pokec
 
+[[chrobelias]]
+name = "test intersection"
+alphabeth_size = 2
+graph_dir = "./data/chrobelias/nfa-div-3"
+query_dir = "./data/chrobelias/nfa-div-9"
+time_output = "./nfa-div-time.csv"
+memory_output = "./nfa-div-mem"
 
 [[yago-2s]]
 name = ""

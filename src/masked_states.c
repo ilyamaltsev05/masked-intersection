@@ -7,7 +7,7 @@
 #include <time.h>
 
 
-#define error(x) fprintf(stderr, "%s\n", x)
+#define error(x) fprintf(stderr, "%s", x)
 
 
 #define TRY(expr, code, error_msg) \
@@ -34,7 +34,7 @@ int load_dfa(char **argv, int labels, int automaton_number, GrB_Matrix *A)
         code = LAGraph_MMRead(A + i, f, NULL);
         if (code != GrB_SUCCESS)
         {
-            fprintf(stderr, "failed reading matrix %d of automaton %d, code:%d\n", i + 1, automaton_number, code);
+            fprintf(stderr, "failed reading matrix %d of automaton %d, code:%d", i + 1, automaton_number, code);
             return code;
         }
         fclose(f);
@@ -298,7 +298,7 @@ int main(int argc, char **argv)
     clock_gettime(CLOCK_MONOTONIC, &end);
     double seconds = (end.tv_sec - start.tv_sec)
                    + (end.tv_nsec - start.tv_nsec) / 1e9;
-    printf("%.3f\n", seconds);
+    printf("%.3f", seconds);
 
     FILE *res = fopen(argv[4 + 2 * decomposition_size], "w");
     if (res) { LAGraph_MMWrite(result, res, NULL, NULL); }

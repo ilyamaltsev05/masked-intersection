@@ -6,7 +6,7 @@
 #include <time.h>
 
 
-#define error(x) fprintf(stderr, "%s\n", x)
+#define error(x) fprintf(stderr, "%s", x)
 
 
 #define TRY(expr, code, error_msg) \
@@ -30,7 +30,7 @@ int load_dfa(char **argv, int labels, int automaton_number, GrB_Matrix *A)
         code = LAGraph_MMRead(A + i, f, NULL);
         if (code != GrB_SUCCESS)
         {
-            fprintf(stderr, "failed reading matrix %d of automaton %d\n", i + 1, automaton_number);
+            fprintf(stderr, "failed reading matrix %d of automaton %d", i + 1, automaton_number);
             return code;
         }
         fclose(f);
@@ -112,22 +112,20 @@ int main(int argc, char **argv)
     TRY(GrB_Matrix_new(&result, GrB_INT64, intersection_states, intersection_states),
         code, "Failed to allocate matrix for result");
 
-    /*struct timespec start;
-    clock_gettime(CLOCK_MONOTONIC, &start);*/
+    struct timespec start;
+    clock_gettime(CLOCK_MONOTONIC, &start);
     TRY(GrB_kronecker(result, NULL, NULL, GrB_BAND_INT64, first_dfa, second_dfa, NULL),
         code, "Failed to evaluate kronecker");
-
-    //GxB_Matrix_fprint(result, "result", GxB_SHORT, stdout);
 
     GrB_free(&first_dfa);
     GrB_free(&second_dfa);
     GrB_free(&result);
 
-    /*struct timespec end;
+    struct timespec end;
     clock_gettime(CLOCK_MONOTONIC, &end);
     double diff = (end.tv_sec - start.tv_sec)
                 + (end.tv_nsec - start.tv_nsec) / 1e9;
-    printf("%.3f\n", diff);*/
+    printf("%.3f", diff);
 
     LAGraph_Finalize(NULL);
     GrB_finalize();

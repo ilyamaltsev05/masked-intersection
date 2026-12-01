@@ -1,3 +1,5 @@
 /build
 *.zst
 compile_commands.json
+.venv
+*pycache*
