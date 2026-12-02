@@ -47,5 +47,4 @@ for group in experiment.keys():
                         result = subprocess.run(run_command_masked, shell=True, executable="/bin/bash", capture_output=True)
                         writer.writerow([run_number + 1, result.stdout.decode(), result.returncode, result.stderr.decode()])
                     mem_command = f'heaptrack --record-only -o {run.get("memory_output")} {run_command_masked}'
-                    print(mem_command)
                     subprocess.run(mem_command, executable="/bin/bash", shell=True, capture_output=True)
