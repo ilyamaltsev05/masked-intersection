@@ -30,10 +30,14 @@ endif()
 # These dependency revisions generate headers and JIT sources in their source
 # trees. Stage them under the build directory to keep the checkouts untouched.
 set(dependency_sources "${CMAKE_CURRENT_BINARY_DIR}/dependency-src")
-file(COPY "${MASKED_GRAPHBLAS_SOURCE_DIR}/" DESTINATION "${dependency_sources}/GraphBLAS"
-    PATTERN ".git" EXCLUDE)
-file(COPY "${MASKED_LAGRAPH_SOURCE_DIR}/" DESTINATION "${dependency_sources}/LAGraph"
-    PATTERN ".git" EXCLUDE)
+if(NOT EXISTS "${dependency_sources}/GraphBLAS/CMakeLists.txt")
+    file(COPY "${MASKED_GRAPHBLAS_SOURCE_DIR}/" DESTINATION "${dependency_sources}/GraphBLAS"
+        PATTERN ".git" EXCLUDE)
+endif()
+if(NOT EXISTS "${dependency_sources}/LAGraph/CMakeLists.txt")
+    file(COPY "${MASKED_LAGRAPH_SOURCE_DIR}/" DESTINATION "${dependency_sources}/LAGraph"
+        PATTERN ".git" EXCLUDE)
+endif()
 
 function(add_benchmark_dependencies)
     set(BUILD_SHARED_LIBS OFF)
@@ -70,6 +74,7 @@ add_executable(masked src/masked_states.c)
 add_executable(tensor src/straightforward.c)
 foreach(target IN ITEMS masked tensor)
     target_compile_features(${target} PRIVATE c_std_11)
+    target_compile_options(${target} PRIVATE -O3 -march=native -Wall -Wextra -Werror)
     target_compile_definitions(${target} PRIVATE
         _POSIX_C_SOURCE=200809L BENCHMARK_GRAPHBLAS_CACHE_PATH="${jit_cache}")
     target_link_libraries(${target} PRIVATE LAGraph_static)

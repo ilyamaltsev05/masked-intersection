@@ -258,12 +258,30 @@ def prepare(dataset, cases, pipeline, archive, work, wikidata_full, yago_convert
     prepare_matrices(dataset, cases, graph, compiled, labels, Path.cwd())
 
 
+def is_prepared(cases):
+    for case in cases:
+        for label in case["alphabeth_range"]:
+            if not (Path(case["graph_dir"]) / f"{label}.txt").is_file():
+                return False
+            if not (Path(case["query_dir"]) / f"{label}.txt").is_file():
+                return False
+        if not (Path(case["query_dir"]) / "meta.txt").is_file():
+            return False
+        for key in ("graph_source", "query_source"):
+            if not (Path(case[key]) / "states.txt").is_file():
+                return False
+    return True
+
+
 def prepare_dataset(args, dataset, spec, cache):
     cases = spec.get("cases", [])
     if not cases:
         raise ValueError(f"{args.config}: no cases configured for {dataset}")
     layout = {key: spec[key] for key in OUTPUT_PATHS}
     filled = [{**case, **fill_paths(layout, case)} for case in cases]
+    if is_prepared(filled):
+        print(f"{dataset}: already prepared", flush=True)
+        return
     pipeline = args.la_rpq / "Datasets" / DATASETS[dataset][0]
     check_pipeline(dataset, pipeline, args.yago_converter)
     local_archive = args.yago_archive if dataset == "yago-2s" else args.wikidata_archive

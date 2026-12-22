@@ -3,6 +3,7 @@
 *.zst
 compile_commands.json
 .venv
+.deps-done
 *pycache*
 /data/graph/yago2s/
 /data/graph/yago2s-rev/

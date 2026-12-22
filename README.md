@@ -26,7 +26,7 @@
 ### Запуск всего и сразу
 
 ```bash
-git clone <repo-url> && cd masked-intersection
+git clone git@github.com:ilyamaltsev05/masked-intersection.git && cd masked-intersection
 make all
 ```
 
@@ -38,10 +38,10 @@ make all
 | `make intersection` | Собрать алгоритм с маской `build/masked` и просто тензорное произведение `build/tensor` |
 | `make test` | Собрать `masked`, запустить тест на автоматах Chrobelias. |
 | `make fetch` | Скачать и подготовить датасеты (по умолчанию `yago-2s` и `wikidata`). |
-| `make prepare` | Подготовить без графы и запросы без скачивания. |
+| `make prepare` | Подготовить графы и запросы без скачивания. |
 | `make bench` | Сравнить `masked` и `tensor` на запросах из `experiment.toml`. |
 | `make plot` | Построить графики из результатов запусков. |
-| `make distribute` | Упаковать каталог `results/` в архив `results.tar.gz`. |
+| `make distribute` | `results/` в архив `results.tar.gz`. |
 
 ### Переменные make
 
