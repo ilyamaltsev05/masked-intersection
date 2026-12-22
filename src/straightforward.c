@@ -48,17 +48,24 @@ void band(void *z, const void *x, const void *y)
 
 int main(int argc, char **argv)
 {
-    // usage: ./a.out alphabeth_cardinality [boolean decomposition of first] [boolean decomposition of second]
-    if (argc < 2)
+    char *endptr = NULL;
+    long labels = argc > 1 ? strtol(argv[1], &endptr, 10) : 0;
+    if (labels < 1 || labels > 64 || *endptr != '\0' || argc != 2 * labels + 2)
     {
-        error("not enough input");
-        return -1;
+        error("usage: tensor N first_matrix... second_matrix...\n");
+        return 1;
     }
+    int decomposition_size = (int) labels;
 
+#ifdef BENCHMARK_GRAPHBLAS_CACHE_PATH
+    if (setenv("GRAPHBLAS_CACHE_PATH", BENCHMARK_GRAPHBLAS_CACHE_PATH, 1) != 0)
+    {
+        perror("setenv GRAPHBLAS_CACHE_PATH");
+        return 1;
+    }
+#endif
     GrB_init(GrB_BLOCKING);
     LAGraph_Init(NULL);
-
-    int decomposition_size = atoi(argv[1]);
 
     GrB_Info code;
 
@@ -117,17 +124,17 @@ int main(int argc, char **argv)
     TRY(GrB_kronecker(result, NULL, NULL, GrB_BAND_INT64, first_dfa, second_dfa, NULL),
         code, "Failed to evaluate kronecker");
 
-    GrB_free(&first_dfa);
-    GrB_free(&second_dfa);
-    GrB_free(&result);
-
     struct timespec end;
     clock_gettime(CLOCK_MONOTONIC, &end);
     double diff = (end.tv_sec - start.tv_sec)
                 + (end.tv_nsec - start.tv_nsec) / 1e9;
-    printf("%.3f", diff);
+
+    GrB_free(&first_dfa);
+    GrB_free(&second_dfa);
+    GrB_free(&result);
 
     LAGraph_Finalize(NULL);
     GrB_finalize();
+    printf("%.9f\n", diff);
     return 0;
 }

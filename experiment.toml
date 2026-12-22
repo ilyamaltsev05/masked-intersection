@@ -1,56 +1,3574 @@
 # Описание формата TOML для экспериментов:
-# Весь файл задаёт таблицу, ключи которой --- группа экспериментов (по имени датасета),
-# его элементы --- массив конкретных прогонов-таблиц на датасете с регулярным запросом к графу.
-# Каждый прогон --- таблица из:
-#           человекочитаемое имя конкретного эксперимента,
-#           размер алфавита,
-#           путь до декомпозиции графа,
-#           путь до декомпозиции запроса,
-#           путь до места сохранения логов (время и heaptrack файл для каждого прогона)
+# Каждый датасет задаётся таблицей [dataset] с информацией о путях, в которых хранятся граф и запросы и массивом [[dataset.cases]] из конкретных запросов.
+# В шаблонах: {query} — номер запроса, {rev} — "" (forward) или "-rev" (reverse).
+# Каждый запрос: имя, номер запроса, направление и набор меток в запросе.
 
-# Для наглядности представление словарём Python:
-# {
-#   'yago-2s': [
-#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
-#   ],
-#   'wikidata': [
-#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
-#   ],
-#   'pokec': [
-#       {'name': '', 'alphabeth_size': 64, 'graph_dir': '', 'query_dir': '', 'time_output': '', 'memory_output': ''}
-#   ]
-# }
+[wikidata]
+graph_dir = "./data/graph/wikidata{rev}"
+query_dir = "./data/automata/wikidata{rev}/{query}"
+graph_source = "./data/automata/wikidata{rev}/{query}/sources"
+query_source = "./data/automata/wikidata{rev}/{query}"
 
-# Существующие сейчас группы экспериментов: yago-2s, wikidata, pokec
+[yago-2s]
+graph_dir = "./data/graph/yago2s{rev}"
+query_dir = "./data/automata/yago2s{rev}/{query}"
+graph_source = "./data/automata/yago2s{rev}/{query}/sources"
+query_source = "./data/automata/yago2s{rev}/{query}"
 
-[[chrobelias]]
-name = "test intersection"
-alphabeth_size = 2
-graph_dir = "./data/chrobelias/nfa-div-3"
-query_dir = "./data/chrobelias/nfa-div-9"
-time_output = "./nfa-div-time.csv"
-memory_output = "./nfa-div-mem"
+[[wikidata.cases]]
+name = "Wikidata, query 1 (Q10281806)"
+query = 1
+reverse = false
+alphabeth_range = [131]
 
-[[yago-2s]]
-name = ""
-alphabeth_size = 64
-graph_dir = ""
-query_dir = ""
-time_output = ""
-memory_output = ""
+[[wikidata.cases]]
+name = "Wikidata, query 640 (Q390192)"
+query = 640
+reverse = true
+alphabeth_range = [40]
 
-[[wikidata]]
-name = ""
-alphabeth_size = 64
-graph_dir = ""
-query_dir = ""
-time_output = ""
-memory_output = ""
+[[wikidata.cases]]
+name = "Wikidata, query 2 (Q11193)"
+query = 2
+reverse = false
+alphabeth_range = [279]
 
-[[pokec]]
-name = ""
-alphabeth_size = 64
-graph_dir = ""
-query_dir = ""
-time_output = ""
-memory_output = ""
+[[wikidata.cases]]
+name = "Wikidata, query 3 (Q111)"
+query = 3
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 4 (Q111)"
+query = 4
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 5 (Q111)"
+query = 5
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 6 (Q111)"
+query = 6
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 7 (Q11629)"
+query = 7
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 8 (Q118146)"
+query = 8
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 9 (Q11941017)"
+query = 9
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 10 (Q1236511)"
+query = 10
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 11 (Q13442814)"
+query = 11
+reverse = false
+alphabeth_range = [-31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 12 (Q1367808)"
+query = 12
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 13 (Q1502481)"
+query = 13
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 14 (Q1549583)"
+query = 14
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 15 (Q15850691)"
+query = 15
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 16 (Q1625526)"
+query = 16
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 17 (Q1628288)"
+query = 17
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 18 (Q1637057)"
+query = 18
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 19 (Q1644223)"
+query = 19
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 20 (Q1651871)"
+query = 20
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 21 (Q1656682)"
+query = 21
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 22 (Q1800276)"
+query = 22
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 23 (Q18003161)"
+query = 23
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 24 (Q185230)"
+query = 24
+reverse = false
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 25 (Q1971093)"
+query = 25
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 26 (Q20202327)"
+query = 26
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 27 (Q20299171)"
+query = 27
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 28 (Q20304516)"
+query = 28
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 29 (Q204756)"
+query = 29
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 30 (Q217230)"
+query = 30
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 31 (Q21869377)"
+query = 31
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 32 (Q2315249)"
+query = 32
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 33 (Q2321874)"
+query = 33
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 34 (Q23794244)"
+query = 34
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 35 (Q23826203)"
+query = 35
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 36 (Q24192592)"
+query = 36
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 37 (Q257023)"
+query = 37
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 38 (Q25930719)"
+query = 38
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 39 (Q28733563)"
+query = 39
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 40 (Q28733587)"
+query = 40
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 41 (Q28733595)"
+query = 41
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 42 (Q28733811)"
+query = 42
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 43 (Q28734638)"
+query = 43
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 44 (Q28734951)"
+query = 44
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 45 (Q28738934)"
+query = 45
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 46 (Q28738935)"
+query = 46
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 47 (Q28738964)"
+query = 47
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 48 (Q29018634)"
+query = 48
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 49 (Q29871816)"
+query = 49
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 50 (Q29872961)"
+query = 50
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 51 (Q29872979)"
+query = 51
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 52 (Q29873614)"
+query = 52
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 53 (Q29873624)"
+query = 53
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 54 (Q29874692)"
+query = 54
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 55 (Q29875500)"
+query = 55
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 56 (Q29875661)"
+query = 56
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 57 (Q29884672)"
+query = 57
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 58 (Q2)"
+query = 58
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 59 (Q2)"
+query = 59
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 60 (Q2)"
+query = 60
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 61 (Q2)"
+query = 61
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 62 (Q3044)"
+query = 62
+reverse = false
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 64 (Q30)"
+query = 64
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 65 (Q326313)"
+query = 65
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 66 (Q328046)"
+query = 66
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 67 (Q3454165)"
+query = 67
+reverse = false
+alphabeth_range = [161]
+
+[[wikidata.cases]]
+name = "Wikidata, query 68 (Q34644785)"
+query = 68
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 69 (Q35001555)"
+query = 69
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 70 (Q3582579)"
+query = 70
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 71 (Q38133595)"
+query = 71
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 72 (Q390192)"
+query = 72
+reverse = false
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 73 (Q3947)"
+query = 73
+reverse = false
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 74 (Q41259536)"
+query = 74
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 75 (Q41321217)"
+query = 75
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 76 (Q41323003)"
+query = 76
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 77 (Q41353339)"
+query = 77
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 78 (Q41354164)"
+query = 78
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 79 (Q41411042)"
+query = 79
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 80 (Q41417942)"
+query = 80
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 82 (Q4235)"
+query = 82
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 83 (Q428811)"
+query = 83
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 84 (Q46)"
+query = 84
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 85 (Q480656)"
+query = 85
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 86 (Q480801)"
+query = 86
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 87 (Q481074)"
+query = 87
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 88 (Q481075)"
+query = 88
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 89 (Q481120)"
+query = 89
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 90 (Q518801)"
+query = 90
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 91 (Q582379)"
+query = 91
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 92 (Q5964731)"
+query = 92
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 93 (Q5)"
+query = 93
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 94 (Q5)"
+query = 94
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 95 (Q5)"
+query = 95
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 96 (Q640191)"
+query = 96
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 99 (Q6661223)"
+query = 99
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 100 (Q7075)"
+query = 100
+reverse = false
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 101 (Q7187)"
+query = 101
+reverse = false
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 102 (Q748955)"
+query = 102
+reverse = false
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 103 (Q780438)"
+query = 103
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 106 (Q81328)"
+query = 106
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 107 (Q8255504)"
+query = 107
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 108 (Q835125)"
+query = 108
+reverse = false
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 109 (Q894219)"
+query = 109
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 110 (Q93633)"
+query = 110
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 111 (Q939035)"
+query = 111
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 112 (Q994059)"
+query = 112
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 113 (Q998351)"
+query = 113
+reverse = false
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 115 (Q858)"
+query = 115
+reverse = true
+alphabeth_range = [19, 159, 740, 551, 27, 1416, 276, 131, 115, 1532, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 116 (Q729)"
+query = 116
+reverse = true
+alphabeth_range = [171, 273, 75, 77, 70, 71, 74, 89]
+
+[[wikidata.cases]]
+name = "Wikidata, query 120 (Q48)"
+query = 120
+reverse = true
+alphabeth_range = [131, 17, 30, 361]
+
+[[wikidata.cases]]
+name = "Wikidata, query 124 (Q488383)"
+query = 124
+reverse = true
+alphabeth_range = [106, 39, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 125 (Q515)"
+query = 125
+reverse = true
+alphabeth_range = [106, 39, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 126 (Q5)"
+query = 126
+reverse = true
+alphabeth_range = [106, 39, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 127 (Q8502)"
+query = 127
+reverse = true
+alphabeth_range = [106, 39, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 128 (Q7264)"
+query = 128
+reverse = true
+alphabeth_range = [1142, 1387, 361]
+
+[[wikidata.cases]]
+name = "Wikidata, query 130 (Q985)"
+query = 130
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 132 (Q268592)"
+query = 132
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 133 (Q618123)"
+query = 133
+reverse = true
+alphabeth_range = [31, 131, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 136 (Q483501)"
+query = 136
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 137 (Q145)"
+query = 137
+reverse = true
+alphabeth_range = [131, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 138 (Q43)"
+query = 138
+reverse = true
+alphabeth_range = [131, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 139 (Q47588)"
+query = 139
+reverse = true
+alphabeth_range = [131, 527]
+
+[[wikidata.cases]]
+name = "Wikidata, query 140 (Q183)"
+query = 140
+reverse = true
+alphabeth_range = [131, 276]
+
+[[wikidata.cases]]
+name = "Wikidata, query 141 (Q134307)"
+query = 141
+reverse = true
+alphabeth_range = [136, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 145 (Q12709)"
+query = 145
+reverse = true
+alphabeth_range = [17, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 146 (Q37)"
+query = 146
+reverse = true
+alphabeth_range = [17, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 147 (Q3314483)"
+query = 147
+reverse = true
+alphabeth_range = [180, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 148 (Q47588)"
+query = 148
+reverse = true
+alphabeth_range = [19, 131, 527]
+
+[[wikidata.cases]]
+name = "Wikidata, query 149 (Q1741)"
+query = 149
+reverse = true
+alphabeth_range = [19, 20, 551]
+
+[[wikidata.cases]]
+name = "Wikidata, query 150 (Q90)"
+query = 150
+reverse = true
+alphabeth_range = [19, 20, 551]
+
+[[wikidata.cases]]
+name = "Wikidata, query 154 (Q29)"
+query = 154
+reverse = true
+alphabeth_range = [276, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 156 (Q24229398)"
+query = 156
+reverse = true
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 157 (Q12737077)"
+query = 157
+reverse = true
+alphabeth_range = [279, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 158 (Q11424)"
+query = 158
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 159 (Q12280)"
+query = 159
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 160 (Q13406554)"
+query = 160
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 161 (Q142)"
+query = 161
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 162 (Q16)"
+query = 162
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 163 (Q1726)"
+query = 163
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 164 (Q18340514)"
+query = 164
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 165 (Q2055046)"
+query = 165
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 166 (Q2065736)"
+query = 166
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 167 (Q2487799)"
+query = 167
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 168 (Q30)"
+query = 168
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 169 (Q35120)"
+query = 169
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 170 (Q36)"
+query = 170
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 171 (Q3908)"
+query = 171
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 172 (Q39715)"
+query = 172
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 173 (Q40840)"
+query = 173
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 174 (Q456)"
+query = 174
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 175 (Q476028)"
+query = 175
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 176 (Q5372)"
+query = 176
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 177 (Q77141)"
+query = 177
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 178 (Q7880)"
+query = 178
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 179 (Q811979)"
+query = 179
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 180 (Q916475)"
+query = 180
+reverse = true
+alphabeth_range = [279, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 181 (Q154)"
+query = 181
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 182 (Q355304)"
+query = 182
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 183 (Q486972)"
+query = 183
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 184 (Q56061)"
+query = 184
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 185 (Q5)"
+query = 185
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 186 (Q618123)"
+query = 186
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 187 (Q931260)"
+query = 187
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 189 (Q7397)"
+query = 189
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 190 (Q105210)"
+query = 190
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 191 (Q23397)"
+query = 191
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 192 (Q47574)"
+query = 192
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 193 (Q5)"
+query = 193
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 194 (Q11862829)"
+query = 194
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 195 (Q5)"
+query = 195
+reverse = true
+alphabeth_range = [31, 279, 106]
+
+[[wikidata.cases]]
+name = "Wikidata, query 196 (Q214609)"
+query = 196
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 198 (Q11032)"
+query = 198
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 199 (Q16466010)"
+query = 199
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 200 (Q17442446)"
+query = 200
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 203 (Q17442446)"
+query = 203
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 204 (Q1062083)"
+query = 204
+reverse = true
+alphabeth_range = [31, 106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 205 (Q215627)"
+query = 205
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 206 (Q12737077)"
+query = 206
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 207 (Q21146257)"
+query = 207
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 209 (Q5061)"
+query = 209
+reverse = true
+alphabeth_range = [361, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 210 (Q83367)"
+query = 210
+reverse = true
+alphabeth_range = [361, 179]
+
+[[wikidata.cases]]
+name = "Wikidata, query 213 (Q386724)"
+query = 213
+reverse = true
+alphabeth_range = [50, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 214 (Q183)"
+query = 214
+reverse = true
+alphabeth_range = [279, 31, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 216 (Q194101)"
+query = 216
+reverse = true
+alphabeth_range = [1050, 31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 217 (Q7432)"
+query = 217
+reverse = true
+alphabeth_range = [105]
+
+[[wikidata.cases]]
+name = "Wikidata, query 218 (Q177220)"
+query = 218
+reverse = true
+alphabeth_range = [106]
+
+[[wikidata.cases]]
+name = "Wikidata, query 219 (Q482980)"
+query = 219
+reverse = true
+alphabeth_range = [106]
+
+[[wikidata.cases]]
+name = "Wikidata, query 220 (Q82955)"
+query = 220
+reverse = true
+alphabeth_range = [106]
+
+[[wikidata.cases]]
+name = "Wikidata, query 221 (Q1028181)"
+query = 221
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 222 (Q15220429)"
+query = 222
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 223 (Q177220)"
+query = 223
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 224 (Q2066131)"
+query = 224
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 225 (Q3391743)"
+query = 225
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 226 (Q33999)"
+query = 226
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 227 (Q3455803)"
+query = 227
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 228 (Q483501)"
+query = 228
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 229 (Q639669)"
+query = 229
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 230 (Q82594)"
+query = 230
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 231 (Q82955)"
+query = 231
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 233 (Q33999)"
+query = 233
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 234 (Q639669)"
+query = 234
+reverse = true
+alphabeth_range = [106, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 235 (Q1055)"
+query = 235
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 236 (Q108047)"
+query = 236
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 237 (Q108053)"
+query = 237
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 238 (Q108093)"
+query = 238
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 239 (Q108106)"
+query = 239
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 240 (Q1196)"
+query = 240
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 241 (Q1197)"
+query = 241
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 242 (Q1198)"
+query = 242
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 243 (Q1202)"
+query = 243
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 244 (Q12620)"
+query = 244
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 245 (Q1297)"
+query = 245
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 246 (Q1356)"
+query = 246
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 247 (Q13917)"
+query = 247
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 248 (Q1400)"
+query = 248
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 249 (Q142)"
+query = 249
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 250 (Q145)"
+query = 250
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 251 (Q1492)"
+query = 251
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 252 (Q168159)"
+query = 252
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 253 (Q183)"
+query = 253
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 254 (Q188399)"
+query = 254
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 255 (Q211)"
+query = 255
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 256 (Q213)"
+query = 256
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 257 (Q21)"
+query = 257
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 258 (Q252320)"
+query = 258
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 259 (Q252)"
+query = 259
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 260 (Q25)"
+query = 260
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 261 (Q263742)"
+query = 261
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 262 (Q2683)"
+query = 262
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 263 (Q2807)"
+query = 263
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 264 (Q28)"
+query = 264
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 265 (Q29)"
+query = 265
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 266 (Q30)"
+query = 266
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 267 (Q340)"
+query = 267
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 268 (Q39121)"
+query = 268
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 269 (Q406)"
+query = 269
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 270 (Q488653)"
+query = 270
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 271 (Q488701)"
+query = 271
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 272 (Q501292)"
+query = 272
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 273 (Q5061)"
+query = 273
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 274 (Q54939)"
+query = 274
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 275 (Q55)"
+query = 275
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 276 (Q5705)"
+query = 276
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 277 (Q5765)"
+query = 277
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 278 (Q60)"
+query = 278
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 279 (Q61)"
+query = 279
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 280 (Q62)"
+query = 280
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 281 (Q649)"
+query = 281
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 282 (Q64)"
+query = 282
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 283 (Q656)"
+query = 283
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 284 (Q698162)"
+query = 284
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 285 (Q801)"
+query = 285
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 286 (Q812)"
+query = 286
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 287 (Q84)"
+query = 287
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 288 (Q90)"
+query = 288
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 289 (Q9920)"
+query = 289
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 291 (Q1198)"
+query = 291
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 292 (Q12543)"
+query = 292
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 293 (Q12549)"
+query = 293
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 294 (Q12620)"
+query = 294
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 295 (Q1400)"
+query = 295
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 296 (Q142)"
+query = 296
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 297 (Q1449)"
+query = 297
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 298 (Q1726)"
+query = 298
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 299 (Q1741)"
+query = 299
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 300 (Q176)"
+query = 300
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 301 (Q1823)"
+query = 301
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 302 (Q22)"
+query = 302
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 303 (Q3012)"
+query = 303
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 304 (Q38)"
+query = 304
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 305 (Q90)"
+query = 305
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 306 (Q985)"
+query = 306
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 309 (Q1208)"
+query = 309
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 310 (Q176)"
+query = 310
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 311 (Q183)"
+query = 311
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 312 (Q25)"
+query = 312
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 313 (Q980)"
+query = 313
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 314 (Q34)"
+query = 314
+reverse = true
+alphabeth_range = [131, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 315 (Q532)"
+query = 315
+reverse = true
+alphabeth_range = [131, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 316 (Q579648)"
+query = 316
+reverse = true
+alphabeth_range = [131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 318 (Q1028181)"
+query = 318
+reverse = true
+alphabeth_range = [138, 106]
+
+[[wikidata.cases]]
+name = "Wikidata, query 320 (Q12078)"
+query = 320
+reverse = true
+alphabeth_range = [1559]
+
+[[wikidata.cases]]
+name = "Wikidata, query 323 (Q19020)"
+query = 323
+reverse = true
+alphabeth_range = [166, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 324 (Q7191)"
+query = 324
+reverse = true
+alphabeth_range = [166, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 325 (Q1390)"
+query = 325
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 326 (Q183147)"
+query = 326
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 327 (Q18789)"
+query = 327
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 328 (Q208221)"
+query = 328
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 329 (Q211601)"
+query = 329
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 330 (Q21755)"
+query = 330
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 331 (Q26375)"
+query = 331
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 332 (Q26773)"
+query = 332
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 333 (Q28294)"
+query = 333
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 334 (Q28319)"
+query = 334
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 335 (Q28486)"
+query = 335
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 336 (Q39861)"
+query = 336
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 337 (Q461021)"
+query = 337
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 338 (Q729)"
+query = 338
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 339 (Q756)"
+query = 339
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 340 (Q829925)"
+query = 340
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 342 (Q130942)"
+query = 342
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 343 (Q194240)"
+query = 343
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 344 (Q25306)"
+query = 344
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 345 (Q7377)"
+query = 345
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 346 (Q756)"
+query = 346
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 348 (Q127960)"
+query = 348
+reverse = true
+alphabeth_range = [171]
+
+[[wikidata.cases]]
+name = "Wikidata, query 350 (Q145)"
+query = 350
+reverse = true
+alphabeth_range = [17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 351 (Q183)"
+query = 351
+reverse = true
+alphabeth_range = [17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 353 (Q148)"
+query = 353
+reverse = true
+alphabeth_range = [17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 354 (Q183)"
+query = 354
+reverse = true
+alphabeth_range = [17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 355 (Q29)"
+query = 355
+reverse = true
+alphabeth_range = [17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 356 (Q6256)"
+query = 356
+reverse = true
+alphabeth_range = [17, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 357 (Q30)"
+query = 357
+reverse = true
+alphabeth_range = [17, 495]
+
+[[wikidata.cases]]
+name = "Wikidata, query 359 (Q154)"
+query = 359
+reverse = true
+alphabeth_range = [180, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 360 (Q25)"
+query = 360
+reverse = true
+alphabeth_range = [19, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 361 (Q33)"
+query = 361
+reverse = true
+alphabeth_range = [19, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 362 (Q5813)"
+query = 362
+reverse = true
+alphabeth_range = [19, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 365 (Q513)"
+query = 365
+reverse = true
+alphabeth_range = [20]
+
+[[wikidata.cases]]
+name = "Wikidata, query 367 (Q116)"
+query = 367
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 368 (Q11862829)"
+query = 368
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 369 (Q1190554)"
+query = 369
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 370 (Q12078)"
+query = 370
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 371 (Q12136)"
+query = 371
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 372 (Q12280)"
+query = 372
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 373 (Q12737077)"
+query = 373
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 374 (Q13442814)"
+query = 374
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 375 (Q144)"
+query = 375
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 376 (Q15324)"
+query = 376
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 377 (Q15630906)"
+query = 377
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 378 (Q16707842)"
+query = 378
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 379 (Q16970)"
+query = 379
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 380 (Q17334923)"
+query = 380
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 381 (Q17442446)"
+query = 381
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 382 (Q192611)"
+query = 382
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 383 (Q198)"
+query = 383
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 384 (Q2066131)"
+query = 384
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 385 (Q207628)"
+query = 385
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 386 (Q21109843)"
+query = 386
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 387 (Q21146257)"
+query = 387
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 388 (Q234460)"
+query = 388
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 389 (Q2500638)"
+query = 389
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 390 (Q29496)"
+query = 390
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 391 (Q34379)"
+query = 391
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 392 (Q35120)"
+query = 392
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 393 (Q387917)"
+query = 393
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 394 (Q4164871)"
+query = 394
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 395 (Q488383)"
+query = 395
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 396 (Q532)"
+query = 396
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 397 (Q56061)"
+query = 397
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 398 (Q5)"
+query = 398
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 399 (Q618123)"
+query = 399
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 400 (Q7239)"
+query = 400
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 401 (Q7889)"
+query = 401
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 402 (Q82594)"
+query = 402
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 403 (Q82794)"
+query = 403
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 404 (Q8386)"
+query = 404
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 407 (Q206615)"
+query = 407
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 408 (Q223557)"
+query = 408
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 409 (Q2285706)"
+query = 409
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 410 (Q28555911)"
+query = 410
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 411 (Q35120)"
+query = 411
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 412 (Q486972)"
+query = 412
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 413 (Q488383)"
+query = 413
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 414 (Q4)"
+query = 414
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 415 (Q618123)"
+query = 415
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 416 (Q7184903)"
+query = 416
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 417 (Q729)"
+query = 417
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 418 (Q901)"
+query = 418
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 421 (Q11173)"
+query = 421
+reverse = true
+alphabeth_range = [279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 423 (Q801)"
+query = 423
+reverse = true
+alphabeth_range = [27]
+
+[[wikidata.cases]]
+name = "Wikidata, query 424 (Q29999)"
+query = 424
+reverse = true
+alphabeth_range = [27, 17]
+
+[[wikidata.cases]]
+name = "Wikidata, query 425 (Q148)"
+query = 425
+reverse = true
+alphabeth_range = [27, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 426 (Q1248784)"
+query = 426
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 427 (Q13406463)"
+query = 427
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 428 (Q16521)"
+query = 428
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 429 (Q18614948)"
+query = 429
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 430 (Q2074737)"
+query = 430
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 431 (Q22302160)"
+query = 431
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 432 (Q23442)"
+query = 432
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 433 (Q2678338)"
+query = 433
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 434 (Q3231690)"
+query = 434
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 435 (Q33506)"
+query = 435
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 436 (Q3918)"
+query = 436
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 437 (Q3957)"
+query = 437
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 438 (Q40080)"
+query = 438
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 439 (Q4167410)"
+query = 439
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 440 (Q484170)"
+query = 440
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 441 (Q515)"
+query = 441
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 442 (Q534932)"
+query = 442
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 443 (Q5)"
+query = 443
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 444 (Q6256)"
+query = 444
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 445 (Q811979)"
+query = 445
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 446 (<QQ3231690>)"
+query = 446
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 448 (Q4830453)"
+query = 448
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 449 (Q486972)"
+query = 449
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 452 (Q8502)"
+query = 452
+reverse = true
+alphabeth_range = [31, 271]
+
+[[wikidata.cases]]
+name = "Wikidata, query 453 (Q101352)"
+query = 453
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 454 (Q1030034)"
+query = 454
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 455 (Q107390)"
+query = 455
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 456 (Q10864048)"
+query = 456
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 457 (Q11032)"
+query = 457
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 458 (Q11173)"
+query = 458
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 459 (Q11266439)"
+query = 459
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 460 (Q11410)"
+query = 460
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 461 (Q11424)"
+query = 461
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 462 (Q11446)"
+query = 462
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 463 (Q1183543)"
+query = 463
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 464 (Q1190554)"
+query = 464
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 465 (Q12078)"
+query = 465
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 466 (Q121998)"
+query = 466
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 467 (Q12280)"
+query = 467
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 468 (Q12323)"
+query = 468
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 469 (Q1248784)"
+query = 469
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 470 (Q12737077)"
+query = 470
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 471 (Q131681)"
+query = 471
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 472 (Q13442814)"
+query = 472
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 473 (Q1370598)"
+query = 473
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 474 (Q1418640)"
+query = 474
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 475 (Q14204246)"
+query = 475
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 476 (Q15090615)"
+query = 476
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 477 (Q151885)"
+query = 477
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 478 (Q15238777)"
+query = 478
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 479 (Q15284)"
+query = 479
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 480 (Q15324)"
+query = 480
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 481 (Q15619176)"
+query = 481
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 482 (Q15630906)"
+query = 482
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 483 (Q15642541)"
+query = 483
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 484 (Q158683)"
+query = 484
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 485 (Q159719)"
+query = 485
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 486 (Q16521)"
+query = 486
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 487 (Q1656682)"
+query = 487
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 488 (Q16686022)"
+query = 488
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 489 (Q16917)"
+query = 489
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 490 (Q16970)"
+query = 490
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 491 (Q17334923)"
+query = 491
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 492 (Q173387)"
+query = 492
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 493 (Q174782)"
+query = 493
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 494 (Q17519152)"
+query = 494
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 495 (Q178885)"
+query = 495
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 496 (Q18127)"
+query = 496
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 497 (Q18559091)"
+query = 497
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 498 (Q18614948)"
+query = 498
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 499 (Q1867183)"
+query = 499
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 500 (Q18918145)"
+query = 500
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 501 (Q190107)"
+query = 501
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 502 (Q191067)"
+query = 502
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 503 (Q192611)"
+query = 503
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 504 (Q1983062)"
+query = 504
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 505 (Q19847637)"
+query = 505
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 506 (Q2031836)"
+query = 506
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 507 (Q2057971)"
+query = 507
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 508 (Q2065736)"
+query = 508
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 509 (Q2066131)"
+query = 509
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 510 (Q20747295)"
+query = 510
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 511 (Q208255)"
+query = 511
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 512 (Q2095)"
+query = 512
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 513 (Q210272)"
+query = 513
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 514 (Q2221906)"
+query = 514
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 515 (Q223557)"
+query = 515
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 516 (Q22698)"
+query = 516
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 517 (Q23397)"
+query = 517
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 518 (Q23413)"
+query = 518
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 519 (Q23442)"
+query = 519
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 520 (Q234460)"
+query = 520
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 521 (Q2385804)"
+query = 521
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 522 (Q24229398)"
+query = 522
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 523 (Q24398318)"
+query = 523
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 524 (Q2465832)"
+query = 524
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 525 (Q261543)"
+query = 525
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 526 (Q262166)"
+query = 526
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 527 (Q26243694)"
+query = 527
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 528 (Q282)"
+query = 528
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 529 (Q290)"
+query = 529
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 530 (Q29637965)"
+query = 530
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 531 (Q2977)"
+query = 531
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 532 (Q2996394)"
+query = 532
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 533 (Q30304302)"
+query = 533
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 534 (Q3191695)"
+query = 534
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 535 (Q3305213)"
+query = 535
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 536 (Q33506)"
+query = 536
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 537 (Q340169)"
+query = 537
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 538 (Q34442)"
+query = 538
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 539 (Q3464665)"
+query = 539
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 540 (Q35120)"
+query = 540
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 541 (Q355304)"
+query = 541
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 542 (Q361733)"
+query = 542
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 543 (Q3624078)"
+query = 543
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 544 (Q385337)"
+query = 544
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 545 (Q386724)"
+query = 545
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 546 (Q387917)"
+query = 546
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 547 (Q3914)"
+query = 547
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 548 (Q3918)"
+query = 548
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 549 (Q3957)"
+query = 549
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 550 (Q4022)"
+query = 550
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 551 (Q41176)"
+query = 551
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 552 (Q43229)"
+query = 552
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 553 (Q482994)"
+query = 553
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 554 (Q4830453)"
+query = 554
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 555 (Q484170)"
+query = 555
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 556 (Q486972)"
+query = 556
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 557 (Q488383)"
+query = 557
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 558 (Q4989906)"
+query = 558
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 559 (Q50337)"
+query = 559
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 560 (Q515)"
+query = 560
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 561 (Q532)"
+query = 561
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 562 (Q5341295)"
+query = 562
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 563 (Q5398426)"
+query = 563
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 564 (Q543654)"
+query = 564
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 565 (Q56061)"
+query = 565
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 566 (Q570116)"
+query = 566
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 567 (Q570600)"
+query = 567
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 568 (Q571)"
+query = 568
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 569 (Q5)"
+query = 569
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 570 (Q618123)"
+query = 570
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 571 (Q6256)"
+query = 571
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 572 (Q628179)"
+query = 572
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 573 (Q6671777)"
+query = 573
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 574 (Q7075)"
+query = 574
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 575 (Q7184903)"
+query = 575
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 576 (Q719456)"
+query = 576
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 577 (Q7275)"
+query = 577
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 578 (Q729)"
+query = 578
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 579 (Q7397)"
+query = 579
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 580 (Q79007)"
+query = 580
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 581 (Q79529)"
+query = 581
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 582 (Q811979)"
+query = 582
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 583 (Q820477)"
+query = 583
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 584 (Q8205328)"
+query = 584
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 585 (Q82794)"
+query = 585
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 586 (Q82799)"
+query = 586
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 587 (Q83405)"
+query = 587
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 588 (Q83620)"
+query = 588
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 589 (Q838948)"
+query = 589
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 590 (Q839954)"
+query = 590
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 591 (Q8502)"
+query = 591
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 592 (Q860861)"
+query = 592
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 593 (Q863404)"
+query = 593
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 594 (Q871419)"
+query = 594
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 595 (Q87167)"
+query = 595
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 596 (Q879050)"
+query = 596
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 597 (Q9081)"
+query = 597
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 598 (Q95074)"
+query = 598
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 599 (Q959309)"
+query = 599
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 600 (<P580>)"
+query = 600
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 602 (Q1190554)"
+query = 602
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 603 (Q16970)"
+query = 603
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 604 (Q2095)"
+query = 604
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 605 (Q82794)"
+query = 605
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 607 (Q46169)"
+query = 607
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 608 (Q5)"
+query = 608
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 609 (Q16521)"
+query = 609
+reverse = true
+alphabeth_range = [31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 610 (Q1030034)"
+query = 610
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 611 (Q10864048)"
+query = 611
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 612 (Q16521)"
+query = 612
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 613 (Q18918145)"
+query = 613
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 614 (Q19847637)"
+query = 614
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 615 (Q29637965)"
+query = 615
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 616 (Q33506)"
+query = 616
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 617 (Q486972)"
+query = 617
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 618 (Q515)"
+query = 618
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 619 (Q838948)"
+query = 619
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 620 (Q879050)"
+query = 620
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 624 (Q486972)"
+query = 624
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 625 (Q515)"
+query = 625
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 626 (Q5)"
+query = 626
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 627 (Q879050)"
+query = 627
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 628 (Q413)"
+query = 628
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 629 (Q845739)"
+query = 629
+reverse = true
+alphabeth_range = [31, 279]
+
+[[wikidata.cases]]
+name = "Wikidata, query 631 (Q12585)"
+query = 631
+reverse = true
+alphabeth_range = [361]
+
+[[wikidata.cases]]
+name = "Wikidata, query 632 (Q660519)"
+query = 632
+reverse = true
+alphabeth_range = [361]
+
+[[wikidata.cases]]
+name = "Wikidata, query 634 (Q5867051)"
+query = 634
+reverse = true
+alphabeth_range = [361]
+
+[[wikidata.cases]]
+name = "Wikidata, query 637 (Q2407022)"
+query = 637
+reverse = true
+alphabeth_range = [39]
+
+[[wikidata.cases]]
+name = "Wikidata, query 638 (Q30461)"
+query = 638
+reverse = true
+alphabeth_range = [39]
+
+[[wikidata.cases]]
+name = "Wikidata, query 639 (Q203862)"
+query = 639
+reverse = true
+alphabeth_range = [403]
+
+[[wikidata.cases]]
+name = "Wikidata, query 641 (Q719846)"
+query = 641
+reverse = true
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 642 (Q748955)"
+query = 642
+reverse = true
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 643 (Q390192)"
+query = 643
+reverse = true
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 644 (Q748955)"
+query = 644
+reverse = true
+alphabeth_range = [40]
+
+[[wikidata.cases]]
+name = "Wikidata, query 649 (Q3609)"
+query = 649
+reverse = true
+alphabeth_range = [641]
+
+[[wikidata.cases]]
+name = "Wikidata, query 651 (Q25)"
+query = 651
+reverse = true
+alphabeth_range = [740, 131]
+
+[[wikidata.cases]]
+name = "Wikidata, query 652 (Q4167836)"
+query = 652
+reverse = true
+alphabeth_range = [910, 31]
+
+[[wikidata.cases]]
+name = "Wikidata, query 656 (Q390192)"
+query = 656
+reverse = true
+alphabeth_range = [22, 25]
+
+[[wikidata.cases]]
+name = "Wikidata, query 657 (Q748955)"
+query = 657
+reverse = true
+alphabeth_range = [22, 25]
+
+[[wikidata.cases]]
+name = "Wikidata, query 658 (Q390192)"
+query = 658
+reverse = true
+alphabeth_range = [25, 22]
+
+[[wikidata.cases]]
+name = "Wikidata, query 659 (Q748955)"
+query = 659
+reverse = true
+alphabeth_range = [25, 22]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 1 (Argentina)"
+query = 1
+reverse = true
+alphabeth_range = [30, 7, 17, 24]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 2 (Japan)"
+query = 2
+reverse = true
+alphabeth_range = [18, 7, 30, 17]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 3 (Sweden)"
+query = 3
+reverse = true
+alphabeth_range = [30, 20, 7, 17]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 4 (United States)"
+query = 4
+reverse = true
+alphabeth_range = [30, 7, 17]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 5 (India; no hasSuccessor edges)"
+query = 5
+reverse = true
+alphabeth_range = [17, 30, 7, 90]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 6 (Germany; no hasPredecessor edges)"
+query = 6
+reverse = true
+alphabeth_range = [17, 30, 7, 89]
+
+[[yago-2s.cases]]
+name = "YAGO2s full, query 7 (Netherlands)"
+query = 7
+reverse = true
+alphabeth_range = [30, 7, 17, 32]

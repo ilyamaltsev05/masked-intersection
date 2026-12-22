@@ -1,0 +1,309 @@
+"""Fetch benchmark datasets and prepare the cases in experiment.toml."""
+
+import argparse
+import bz2
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+
+from .invert_queries import compile_queries, deprefix_queries, write_empty, write_states
+from .transpose_graph import deduplicate_matrix, read_header, transpose_matrix
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATASETS = {
+    "yago-2s": ("Yago-2S", "https://yago-knowledge.org/data/yago2s/yago-2.5.3-turtle-simple.7z"),
+    "wikidata": ("Wikidata", "https://api.figshare.com/v2/file/download/34816081"),
+}
+WIKIDATA_ENTITY = b"<http://www.wikidata.org/entity/"
+WIKIDATA_PROPERTY = b"<http://www.wikidata.org/prop/direct/"
+SEED = "<__fixed_endpoint__>"
+OUTPUT_PATHS = ("graph_dir", "query_dir", "graph_source", "query_source")
+
+
+def cached_archive(dataset, cache):
+    url = DATASETS[dataset][1]
+    name = "truthy_direct_properties.nt.bz2" if dataset == "wikidata" else url.rsplit("/", 1)[1]
+    return cache / name
+
+
+def download(dataset, archive, offline=False):
+    _, url = DATASETS[dataset]
+    if not archive.exists():
+        if offline:
+            raise FileNotFoundError(f"{archive}: not cached; provide a local archive or run without --offline")
+        partial = archive.with_suffix(archive.suffix + ".part")
+        print(f"Downloading {dataset} to {archive}", flush=True)
+        subprocess.run(
+            ["curl", "--fail", "--location", "--retry", "3", "--continue-at", "-",
+             "--output", partial, url],
+            check=True,
+        )
+        partial.rename(archive)
+    return archive
+
+
+def workspace_output(path):
+    path = Path(os.path.abspath(path))
+    root = Path.cwd()
+    if path == root or not path.is_relative_to(root):
+        raise ValueError(f"{path}: preparation output must be under {root}")
+    relative = path.relative_to(root)
+    if any(part.is_symlink() for part in (relative, *relative.parents)):
+        raise ValueError(f"{path}: preparation outputs cannot use symlink paths")
+    return relative
+
+
+def case_id(case):
+    return str(case["query"])
+
+
+def label_ids(case):
+    ids = case["alphabeth_range"]
+    if not 1 <= len(ids) <= 64 or len(set(ids)) != len(ids):
+        raise ValueError(f"{case['name']}: expected 1–64 distinct label IDs")
+    return ids
+
+
+def fill_paths(layout, case):
+    reverse = "-rev" if case["reverse"] else ""
+    return {
+        key: layout[key].replace("{query}", str(case["query"])).replace("{rev}", reverse)
+        for key in OUTPUT_PATHS
+    }
+
+
+def select_queries(dataset, pipeline, cases, work):
+    upstream = work / "upstream.txt"
+    deprefix_queries(pipeline, upstream)
+    rows = upstream.read_text().splitlines()
+    by_id = {row.split(",", 1)[0]: row for row in rows if row}
+    ids = {case_id(case) for case in cases}
+    if ids - by_id.keys():
+        raise ValueError(f"{dataset}: unknown LA-RPQ query IDs: {sorted(ids - by_id.keys())}")
+    selected = work / "selected.txt"
+    selected.write_text("".join(row + "\n" for key, row in by_id.items() if key in ids))
+    return selected
+
+
+def wikidata_token(token, namespace):
+    if token.startswith(namespace) and token.endswith(b">"):
+        return b"<" + token[len(namespace):]
+    return None
+
+
+def project_wikidata(archive, queries, output, full=False):
+    """Apply LA-RPQ's entity-to-entity filter before its graph converter."""
+    predicates = set()
+    fixed = set()
+    for row in queries.read_text().splitlines():
+        head, expression, target = row.split()
+        source = head.split(",", 1)[1]
+        fixed.update(term.encode() for term in (source, target) if term.startswith("<"))
+        predicates.update(re.findall(rb"<P[0-9]+>", expression.encode()))
+    unseen = fixed.copy()
+    isolated = fixed.copy()
+    open_input = bz2.open if archive.suffix == ".bz2" else open
+    with open_input(archive, "rb") as src, output.open("wb") as dst:
+        for line in src:
+            terms = line.split(None, 3)
+            if len(terms) != 4:
+                continue
+            p = wikidata_token(terms[1], WIKIDATA_PROPERTY)
+            if p is None or not p.startswith(b"<P"):
+                continue
+            if not (full or p in predicates or unseen):
+                continue
+            s = wikidata_token(terms[0], WIKIDATA_ENTITY)
+            o = wikidata_token(terms[2], WIKIDATA_ENTITY)
+            if not s or not o or not s.startswith(b"<Q") or not o.startswith(b"<Q"):
+                continue
+            unseen.discard(s)
+            unseen.discard(o)
+            if full or p in predicates:
+                dst.write(b" ".join((s, p, o, b".\n")))
+                isolated.discard(s)
+                isolated.discard(o)
+        if unseen:
+            raise ValueError(f"Wikidata endpoints not found after the LA-RPQ URI filter: {sorted(unseen)}")
+        for node in sorted(isolated):
+            dst.write(b" ".join((node, SEED.encode(), node, b".\n")))
+
+
+def convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_full, yago_converter):
+    if dataset == "wikidata":
+        triples = work / "wikidata-trunc.nt"
+        project_wikidata(archive, selected, triples, wikidata_full)
+        subprocess.run([sys.executable, pipeline / "nt-to-mm", triples, graph], check=True)
+        return
+
+    if archive.suffix == ".7z":
+        unpack = ["7z", "x", "-so", archive, "yago-2.5.3-turtle-simple.ttl"]
+        with subprocess.Popen(unpack, stdout=subprocess.PIPE) as extraction:
+            with extraction.stdout as turtle:
+                subprocess.run([yago_converter, graph], stdin=turtle, check=True)
+            if extraction.wait():
+                raise subprocess.CalledProcessError(extraction.returncode, unpack)
+    else:
+        with archive.open("rb") as turtle:
+            subprocess.run([yago_converter, graph], stdin=turtle, check=True)
+
+
+def output_dir(stage, path):
+    return stage / workspace_output(path)
+
+
+def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
+    paths = {}
+    for predicate, number in labels.items():
+        if predicate != SEED:
+            paths[number] = int(predicate[2:-1]) if dataset == "wikidata" else number
+            deduplicate_matrix(graph / f"{number}.txt")
+
+    graph_outputs = {}
+    queries = []
+    for case in cases:
+        query = compiled / case_id(case)
+        meta = (query / "meta.txt").read_text().splitlines()
+        source, target = map(int, meta[0].split())
+        reverse = source == 0
+        if reverse != case["reverse"]:
+            raise ValueError(f"{case['name']}: reverse flag does not match the query direction")
+        if reverse:
+            source, target = target, source
+            meta[1], meta[2] = meta[2], meta[1]
+        starts = list(map(int, meta[1].split()))[1:]
+        if source <= 0 or target != 0 or len(starts) != 1:
+            raise ValueError(f"{query}: masked requires one graph source and one automaton start state")
+        matrices = {
+            paths[abs(int(path.stem))] * (-1 if path.stem.startswith("-") else 1): path
+            for path in query.glob("*.txt") if path.stem.lstrip("-").isdigit()
+        }
+        ids = label_ids(case)
+        if set(ids) != matrices.keys():
+            raise ValueError(f"{case['name']}: configure alphabeth_range with these IDs: {sorted(matrices)}")
+        meta[0] = f"{source} 0"
+        meta[3] = " ".join(map(str, [len(ids), *ids]))
+        destination = output_dir(stage, case["graph_dir"])
+        orientation, inverse = graph_outputs.setdefault(destination, (reverse, set()))
+        if orientation != reverse:
+            raise ValueError(f"{case['graph_dir']}: forward and reversed queries need separate graph directories")
+        inverse.update(label for label in ids if label < 0)
+        queries.append((case, query, meta, source, starts, reverse, matrices))
+
+    all_slots = set(paths.values())
+    predicate_map = "".join(f"{predicate} {paths[number]}\n" for predicate, number in labels.items() if number in paths)
+    for destination, (reverse, inverse) in graph_outputs.items():
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "edges.txt").write_text(predicate_map)
+        shutil.copyfile(graph / "vertices.txt", destination / "vertices.txt")
+        for number, slot in paths.items():
+            for label in (slot, -slot) if -slot in inverse else (slot,):
+                src, dst = graph / f"{number}.txt", destination / f"{label}.txt"
+                if reverse != (label < 0):
+                    transpose_matrix(src, dst)
+                else:
+                    shutil.copyfile(src, dst)
+
+    for case, query, meta, source, starts, reverse, matrices in queries:
+        destination = output_dir(stage, case["query_dir"])
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / "meta.txt").write_text("\n".join(meta) + "\n")
+        shutil.copyfile(query / "raw.txt", destination / "raw.txt")
+        with next(iter(matrices.values())).open("rb") as src:
+            _, (size, _, _) = read_header(src)
+        for label in all_slots | matrices.keys():
+            path = destination / f"{label}.txt"
+            if label not in matrices:
+                write_empty(path, size)
+            elif reverse:
+                transpose_matrix(matrices[label], path)
+            else:
+                shutil.copyfile(matrices[label], path)
+        for key, values in (("graph_source", [source]), ("query_source", starts)):
+            states = output_dir(stage, case[key])
+            states.mkdir(parents=True, exist_ok=True)
+            write_states(states / "states.txt", values)
+
+
+def check_pipeline(dataset, pipeline, yago_converter):
+    scripts = ["deprefix-sparql", "sparql-queries.txt", "sparql-to-fa"]
+    if dataset == "wikidata":
+        scripts.append("nt-to-mm")
+    if any(not (pipeline / name).is_file() for name in scripts):
+        raise FileNotFoundError(f"{pipeline}: incomplete LA-RPQ pipeline; initialize la-rpq "
+                                "with git submodule update --init la-rpq, or use --la-rpq")
+    try:
+        version("pyformlang")
+    except PackageNotFoundError as error:
+        raise ValueError("install Python dependencies with python -m pip install -r requirements.txt") from error
+    if dataset == "yago-2s":
+        if not yago_converter.is_file() or not os.access(yago_converter, os.X_OK):
+            raise FileNotFoundError(f"{yago_converter}: YAGO2s converter not executable; "
+                                    "build the yago2s-full-mm CMake target or use --yago-converter")
+
+
+def prepare(dataset, cases, pipeline, archive, work, wikidata_full, yago_converter):
+    selected = select_queries(dataset, pipeline, cases, work)
+    graph = work / "graph"
+    convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_full, yago_converter)
+    reserved = ("<hasPredecessor>", "<hasSuccessor>") if dataset == "yago-2s" else ()
+    compiled, labels = compile_queries(pipeline, graph, work, selected, reserved)
+    prepare_matrices(dataset, cases, graph, compiled, labels, Path.cwd())
+
+
+def prepare_dataset(args, dataset, spec, cache):
+    cases = spec.get("cases", [])
+    if not cases:
+        raise ValueError(f"{args.config}: no cases configured for {dataset}")
+    layout = {key: spec[key] for key in OUTPUT_PATHS}
+    filled = [{**case, **fill_paths(layout, case)} for case in cases]
+    pipeline = args.la_rpq / "Datasets" / DATASETS[dataset][0]
+    check_pipeline(dataset, pipeline, args.yago_converter)
+    local_archive = args.yago_archive if dataset == "yago-2s" else args.wikidata_archive
+    archive = local_archive or cached_archive(dataset, cache)
+    if not local_archive:
+        download(dataset, archive, args.offline)
+    print(f"Preparing {dataset} from {archive}", flush=True)
+    with tempfile.TemporaryDirectory(prefix=f"{dataset}-", dir=cache) as directory:
+        prepare(dataset, filled, pipeline, archive, Path(directory), args.wikidata_full, args.yago_converter)
+    print(f"{dataset}: prepared {len(cases)} cases", flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("datasets", nargs="*", metavar="DATASET", help="yago-2s or wikidata (default: both)")
+    parser.add_argument("--config", type=Path, default=Path("experiment.toml"))
+    parser.add_argument("--la-rpq", type=Path, default=os.environ.get("LA_RPQ") or PROJECT_ROOT / "la-rpq",
+                        help="local LA-RPQ checkout (default: LA_RPQ or la-rpq)")
+    parser.add_argument("--yago-converter", type=Path, default=PROJECT_ROOT / "build/yago2s-full-mm",
+                        help="YAGO2s converter executable (default: build/yago2s-full-mm)")
+    parser.add_argument("--yago-archive", type=Path, help="local simple Turtle .7z or .ttl")
+    parser.add_argument("--wikidata-archive", type=Path, help="local WDBench .nt.bz2 or .nt")
+    parser.add_argument("--wikidata-full", action="store_true", help="keep every Wikidata prop/direct predicate")
+    parser.add_argument("--offline", action="store_true", help="do not download; use cached or local archives")
+    args = parser.parse_args(argv)
+    args.yago_converter = args.yago_converter.absolute()
+    datasets = list(dict.fromkeys(args.datasets or DATASETS))
+    if set(datasets) - DATASETS.keys():
+        parser.error("datasets must be yago-2s or wikidata")
+
+    cache = Path("data/raw").resolve()
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        with args.config.open("rb") as file:
+            config = tomllib.load(file)
+        for dataset in datasets:
+            prepare_dataset(args, dataset, config.get(dataset) or {}, cache)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"error: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

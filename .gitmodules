@@ -1,0 +1,9 @@
+[submodule "GraphBLAS"]
+	path = GraphBLAS
+	url = https://github.com/kijexs/GraphBLAS.git
+[submodule "LAGraph"]
+	path = LAGraph
+	url = https://github.com/GraphBLAS/LAGraph.git
+[submodule "la-rpq"]
+	path = la-rpq
+	url = https://github.com/SparseLinearAlgebra/la-rpq.git

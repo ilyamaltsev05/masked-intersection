@@ -1,5 +1,15 @@
 /build
+/results/
 *.zst
 compile_commands.json
 .venv
 *pycache*
+/data/graph/yago2s/
+/data/graph/yago2s-rev/
+/data/automata/yago2s/
+/data/automata/yago2s-rev/
+/data/raw/
+/data/graph/wikidata/
+/data/graph/wikidata-rev/
+/data/automata/wikidata/
+/data/automata/wikidata-rev/

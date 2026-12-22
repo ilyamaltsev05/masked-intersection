@@ -50,15 +50,17 @@ int load_states(char **argv, int offset, GrB_Matrix *V)
     GrB_Info code = GrB_SUCCESS;
 
     f = fopen(argv[offset], "r");
+    if (!f) { error("Failed to open states vector of first automaton\n"); return 1; }
     code = LAGraph_MMRead(V, f, NULL);
     fclose(f);
     if (code != GrB_SUCCESS)
     {
-        error("failed reading states of first automaton");
+        error("failed reading states of first automaton\n");
         return code;
     }
 
     f = fopen(argv[offset + 1], "r");
+    if (!f) { error("Failed to open states vector of second automaton"); return 1; }
     code = LAGraph_MMRead(V + 1, f, NULL);
     fclose(f);
     if (code != GrB_SUCCESS)
@@ -95,18 +97,26 @@ void band(void *z, const void *x, const void *y)
 
 int main(int argc, char **argv)
 {
-    // usage: ./a.out [alphabeth cardinality] [boolean decomposition of first] [boolean decomposition of second]
-    // [vector of start states] [vector of start states]
-    if (argc < 6)
+    char *endptr = NULL;
+    long labels = argc > 1 ? strtol(argv[1], &endptr, 10) : 0;
+    if (labels < 1 || labels > 64 || *endptr != '\0' ||
+        (argc != 2 * labels + 4 && argc != 2 * labels + 5))
     {
-        error("not enough input");
-        return -1;
+        error("usage: masked N first_matrix... second_matrix... first_states second_states [output]\n");
+        return 1;
     }
+    int decomposition_size = (int) labels;
+    const char *output_path = argc == 2 * labels + 5 ? argv[2 * labels + 4] : NULL;
 
+#ifdef BENCHMARK_GRAPHBLAS_CACHE_PATH
+    if (setenv("GRAPHBLAS_CACHE_PATH", BENCHMARK_GRAPHBLAS_CACHE_PATH, 1) != 0)
+    {
+        perror("setenv GRAPHBLAS_CACHE_PATH");
+        return 1;
+    }
+#endif
     GrB_init(GrB_BLOCKING);
     LAGraph_Init(NULL);
-
-    int decomposition_size = atoi(argv[1]);
 
     GrB_Info code;
 
@@ -194,6 +204,8 @@ int main(int argc, char **argv)
     free(first_decomp);
     free(second_decomp);
 
+    //GxB_Matrix_fprint(second_dfa, "graph", GxB_SHORT, stdout);
+
     GrB_Scalar thunk_scalar = NULL;
     TRY(GrB_Scalar_new (&thunk_scalar, GrB_BOOL), code, "Failed to allocate false scalar");
     TRY(GrB_Scalar_setElement_BOOL (thunk_scalar, false), code, "Failed to set false scalar's value");
@@ -203,6 +215,8 @@ int main(int argc, char **argv)
 
     TRY(GrB_kronecker_sel (T, NULL, NULL, bitwise_and,
         first_dfa, second_dfa, NULL, GrB_VALUENE_BOOL, thunk_scalar), code, "Failed Kronecker with selector");
+
+    //GxB_Matrix_fprint (T, "T", GxB_SHORT, stdout);
 
     // BFS over the intersection graph, written in linear algebra form.
     // Let s be the boolean vector of start states and T the boolean transition
@@ -226,7 +240,6 @@ int main(int argc, char **argv)
         "Failed to extract start state tuples");
     for (GrB_Index k = 0; k < nstart; k++) sid[k] = (GrB_Index) sv[k];
     free(sv);
-    bool one = true;
 
     GrB_Vector reachable, frontier, nxt;
     TRY(GrB_Vector_new(&reachable, GrB_BOOL, intersection_states), code,
@@ -236,9 +249,13 @@ int main(int argc, char **argv)
     TRY(GrB_Vector_new(&nxt, GrB_BOOL, intersection_states), code,
         "Failed to allocate next BFS frontier vector");
 
-    // frontier = s
-    TRY(GrB_Vector_build_BOOL(frontier, sid, &one, nstart, GrB_LOR), code,
+    // frontier = s: every start-state tuple has the same true value.
+    GrB_Scalar one;
+    TRY(GrB_Scalar_new(&one, GrB_BOOL), code, "Failed to allocate start-state value");
+    TRY(GrB_Scalar_setElement_BOOL(one, true), code, "Failed to set start-state value");
+    TRY(GxB_Vector_build_Scalar(frontier, sid, one, nstart), code,
         "Failed to build BFS frontier from start states");
+    GrB_free(&one);
     free(sid);
 
     // reachable = frontier = start states
@@ -298,12 +315,31 @@ int main(int argc, char **argv)
     clock_gettime(CLOCK_MONOTONIC, &end);
     double seconds = (end.tv_sec - start.tv_sec)
                    + (end.tv_nsec - start.tv_nsec) / 1e9;
-    printf("%.3f", seconds);
 
-    FILE *res = fopen(argv[4 + 2 * decomposition_size], "w");
-    if (res) { LAGraph_MMWrite(result, res, NULL, NULL); }
+    //GxB_Matrix_fprint(result, "result", GxB_SHORT, stdout);
+
+    int status = 0;
+    if (output_path)
+    {
+        FILE *res = fopen(output_path, "w");
+        if (!res)
+        {
+            perror(output_path);
+            status = 1;
+        }
+        else
+        {
+            code = LAGraph_MMWrite(result, res, NULL, NULL);
+            if (fclose(res) != 0 || code != GrB_SUCCESS)
+            {
+                fprintf(stderr, "failed to write %s\n", output_path);
+                status = 1;
+            }
+        }
+    }
 
     LAGraph_Finalize(NULL);
     GrB_finalize();
-    return 0;
+    if (status == 0) { printf("%.9f\n", seconds); }
+    return status;
 }
