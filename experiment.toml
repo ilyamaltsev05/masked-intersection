@@ -4,10 +4,10 @@
 # Каждый запрос: имя, номер запроса, направление и набор меток в запросе.
 
 [wikidata]
-graph_dir = "./data/wikidata/current/graph{rev}"
-query_dir = "./data/wikidata/current/automata{rev}/{query}"
-graph_source = "./data/wikidata/current/automata{rev}/{query}/sources"
-query_source = "./data/wikidata/current/automata{rev}/{query}"
+graph_dir = "./data/graph/wikidata{rev}"
+query_dir = "./data/automata/wikidata{rev}/{query}"
+graph_source = "./data/automata/wikidata{rev}/{query}/sources"
+query_source = "./data/automata/wikidata{rev}/{query}"
 
 [yago-2s]
 graph_dir = "./data/graph/yago2s-la-rpq{rev}"

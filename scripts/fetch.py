@@ -2,8 +2,6 @@
 
 import argparse
 import bz2
-import hashlib
-import json
 import os
 import re
 import shutil
@@ -94,7 +92,7 @@ def wikidata_token(token, namespace):
     return None
 
 
-def project_wikidata(archive, queries, output, full=False):
+def project_wikidata(archive, queries, output):
     """Apply LA-RPQ's entity-to-entity filter before its graph converter."""
     predicates = set()
     fixed = set()
@@ -114,7 +112,7 @@ def project_wikidata(archive, queries, output, full=False):
             p = wikidata_token(terms[1], WIKIDATA_PROPERTY)
             if p is None or not p.startswith(b"<P"):
                 continue
-            if not (full or p in predicates or unseen):
+            if not (p in predicates or unseen):
                 continue
             s = wikidata_token(terms[0], WIKIDATA_ENTITY)
             o = wikidata_token(terms[2], WIKIDATA_ENTITY)
@@ -122,7 +120,7 @@ def project_wikidata(archive, queries, output, full=False):
                 continue
             unseen.discard(s)
             unseen.discard(o)
-            if full or p in predicates:
+            if p in predicates:
                 dst.write(b" ".join((s, p, o, b".\n")))
                 isolated.discard(s)
                 isolated.discard(o)
@@ -132,10 +130,10 @@ def project_wikidata(archive, queries, output, full=False):
             dst.write(b" ".join((node, SEED.encode(), node, b".\n")))
 
 
-def convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_full):
+def convert_graph(dataset, archive, pipeline, selected, graph, work):
     if dataset == "wikidata":
         triples = work / "wikidata-trunc.nt"
-        project_wikidata(archive, selected, triples, wikidata_full)
+        project_wikidata(archive, selected, triples)
     else:
         # Match LA-RPQ's entity-only input. The adapter expands relative
         # Turtle terms and filters to YAGO resource IRIs before deprefixing.
@@ -160,10 +158,6 @@ def convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_fu
     subprocess.run([sys.executable, pipeline / "nt-to-mm", triples, graph], check=True)
 
 
-def output_dir(stage, path):
-    return stage / workspace_output(path)
-
-
 def transpose_replace(source, destination):
     """Transpose to a sibling temporary file, then atomically replace owned output."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -178,7 +172,7 @@ def transpose_replace(source, destination):
         staged.unlink(missing_ok=True)
 
 
-def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
+def prepare_matrices(dataset, cases, graph, compiled, labels):
     paths = {}
     for predicate, number in labels.items():
         if predicate != SEED:
@@ -210,7 +204,7 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
             raise ValueError(f"{case['name']}: configure alphabeth_range with these IDs: {sorted(matrices)}")
         meta[0] = f"{source} 0"
         meta[3] = " ".join(map(str, [len(ids), *ids]))
-        destination = output_dir(stage, case["graph_dir"])
+        destination = workspace_output(case["graph_dir"])
         orientation, inverse = graph_outputs.setdefault(destination, (reverse, set()))
         if orientation != reverse:
             raise ValueError(f"{case['graph_dir']}: forward and reversed queries need separate graph directories")
@@ -232,13 +226,16 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
                     shutil.copyfile(src, dst)
 
     for case, query, meta, source, starts, reverse, matrices in queries:
-        destination = output_dir(stage, case["query_dir"])
+        destination = workspace_output(case["query_dir"])
         destination.mkdir(parents=True, exist_ok=True)
         (destination / "meta.txt").write_text("\n".join(meta) + "\n")
         shutil.copyfile(query / "raw.txt", destination / "raw.txt")
         with next(iter(matrices.values())).open("rb") as src:
             _, (size, _, _) = read_header(src)
-        for label in all_slots | matrices.keys():
+        # A Wikidata prepare builds the entire suite. Only write the label
+        # matrices each case actually uses instead of padding every automaton.
+        slots = matrices.keys() if dataset == "wikidata" else all_slots | matrices.keys()
+        for label in slots:
             path = destination / f"{label}.txt"
             if label not in matrices:
                 write_empty(path, size)
@@ -247,7 +244,7 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
             else:
                 shutil.copyfile(matrices[label], path)
         for key, values in (("graph_source", [source]), ("query_source", starts)):
-            states = output_dir(stage, case[key])
+            states = workspace_output(case[key])
             states.mkdir(parents=True, exist_ok=True)
             write_states(states / "states.txt", values)
 
@@ -265,13 +262,13 @@ def check_pipeline(dataset, pipeline):
         raise ValueError("install Python dependencies with python -m pip install -r requirements.txt") from error
 
 
-def prepare(dataset, cases, pipeline, archive, work, wikidata_full, output_root=None):
+def prepare(dataset, cases, pipeline, archive, work):
     selected = select_queries(dataset, pipeline, cases, work)
     graph = work / "graph"
-    convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_full)
+    convert_graph(dataset, archive, pipeline, selected, graph, work)
     reserved = ("<hasPredecessor>", "<hasSuccessor>") if dataset == "yago-2s" else ()
     compiled, labels = compile_queries(pipeline, graph, work, selected, reserved)
-    prepare_matrices(dataset, cases, graph, compiled, labels, output_root or Path.cwd())
+    prepare_matrices(dataset, cases, graph, compiled, labels)
 
 
 def is_prepared(cases):
@@ -293,115 +290,6 @@ def is_prepared(cases):
     return True
 
 
-DEFAULT_WIKIDATA_LAYOUT = {
-    "graph_dir": "./data/wikidata/current/graph{rev}",
-    "query_dir": "./data/wikidata/current/automata{rev}/{query}",
-    "graph_source": "./data/wikidata/current/automata{rev}/{query}/sources",
-    "query_source": "./data/wikidata/current/automata{rev}/{query}",
-}
-
-
-def scope_paths(cases, scope):
-    scoped = []
-    for case in cases:
-        converted = dict(case)
-        for key in OUTPUT_PATHS:
-            converted[key] = converted[key].replace("/current/", f"/snapshots/{scope}/")
-        scoped.append(converted)
-    return scoped
-
-
-def wikidata_scope(args, cases, archive, pipeline):
-    source_digest = hashlib.sha256()
-    for name in ("deprefix-sparql", "nt-to-mm", "sparql-queries.txt", "sparql-to-fa"):
-        source_digest.update(hashlib.sha256((pipeline / name).read_bytes()).digest())
-    archive_identity = (
-        [str(archive.resolve()), archive.suffix]
-        if args.wikidata_archive else ["default-url", DATASETS["wikidata"][1]]
-    )
-    identity = {
-        "cache_format": 2,
-        "full": bool(args.wikidata_full),
-        "archive": archive_identity,
-        "pipeline": source_digest.hexdigest(),
-        "pyformlang": version("pyformlang"),
-        "config": args.wikidata_config,
-    }
-    digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:20]
-    ids = hashlib.sha256(",".join(sorted(case_id(case) for case in cases)).encode()).hexdigest()[:20]
-    return digest, ids
-
-
-def archive_fingerprint(archive):
-    stat = archive.stat()
-    identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-    return hashlib.sha256(repr(identity).encode()).hexdigest()[:20]
-
-
-def activate_wikidata(args, spec, cases, archive, cache):
-    layout = {key: spec[key] for key in OUTPUT_PATHS}
-    if layout != DEFAULT_WIKIDATA_LAYOUT:
-        if args.wikidata_archive or args.wikidata_full:
-            raise ValueError("--wikidata-archive and --wikidata-full require the default "
-                             "data/wikidata/current output layout")
-        if is_prepared(cases):
-            print("wikidata: custom output paths already prepared; reusing without modification")
-            return
-        raise ValueError("Wikidata preparation requires the default data/wikidata/current layout; "
-                         "custom layouts may be benchmarked when already prepared")
-    pipeline = args.la_rpq / "Datasets" / DATASETS["wikidata"][0]
-    check_pipeline("wikidata", pipeline)
-    base, ids = wikidata_scope(args, cases, archive, pipeline)
-    # When the default archive was removed, an existing completed snapshot
-    # can still be reused without downloading the archive again.
-    fingerprint = archive_fingerprint(archive) if args.wikidata_archive or archive.exists() else None
-    prefix = f"{base}-{fingerprint}-" if fingerprint is not None else f"{base}-"
-    root = Path("data/wikidata").absolute()
-    if root.is_symlink() or root.parent.is_symlink():
-        raise ValueError(f"{root}: Wikidata snapshot root must not be a symlink")
-    snapshots = root / "snapshots"
-    if snapshots.is_symlink():
-        raise ValueError(f"{snapshots}: snapshot directory must not be a symlink")
-    snapshots.mkdir(parents=True, exist_ok=True)
-    candidates = []
-    for candidate in snapshots.iterdir():
-        if candidate.is_symlink() or not candidate.is_dir() or not candidate.name.startswith(prefix):
-            continue
-        if is_prepared(scope_paths(cases, candidate.name)):
-            candidates.append(candidate)
-    active = root / "current"
-    active_target = active.resolve(strict=False) if active.is_symlink() else None
-    preferred = next((candidate for candidate in candidates if candidate == active_target), None)
-    exact = snapshots / f"{prefix}{ids}"
-    target = preferred or (exact if exact in candidates else min(candidates, default=None))
-    if target is not None:
-        print(f"wikidata: reusing compatible snapshot {target.name}", flush=True)
-    else:
-        if fingerprint is None:
-            download("wikidata", archive, args.offline)
-            fingerprint = archive_fingerprint(archive)
-        scope = f"{base}-{fingerprint}-{ids}"
-        target = snapshots / scope
-        if target.exists() or target.is_symlink():
-            raise ValueError(f"{target}: refusing to overwrite an existing Wikidata snapshot")
-        with tempfile.TemporaryDirectory(prefix=".wikidata-stage-", dir=snapshots) as stage, \
-             tempfile.TemporaryDirectory(prefix="wikidata-work-", dir=cache) as work:
-            prepare("wikidata", scope_paths(cases, scope), pipeline, archive, Path(work),
-                    args.wikidata_full, output_root=Path(stage))
-            if archive_fingerprint(archive) != fingerprint:
-                raise ValueError(f"{archive}: archive changed during Wikidata preparation")
-            built = Path(stage) / "data/wikidata/snapshots" / scope
-            if not built.is_dir():
-                raise ValueError("Wikidata preparation did not produce its scoped snapshot")
-            built.rename(target)
-    if target != active_target:
-        with tempfile.TemporaryDirectory(prefix=".wikidata-link-", dir=root) as directory:
-            temporary_link = Path(directory) / "current"
-            temporary_link.symlink_to(Path("snapshots") / target.name)
-            temporary_link.replace(active)
-    print(f"wikidata: active snapshot {target.name}", flush=True)
-
-
 def prepare_dataset(args, dataset, spec, cache):
     cases = spec.get("cases", [])
     if not cases:
@@ -409,26 +297,26 @@ def prepare_dataset(args, dataset, spec, cache):
     layout = {key: spec[key] for key in OUTPUT_PATHS}
     filled = [{**case, **fill_paths(layout, case)} for case in cases]
     if args.cases:
-        filled = [case for case in filled if case_id(case) in args.cases]
-        if not filled:
+        selected = [case for case in filled if case_id(case) in args.cases]
+        if not selected:
             print(f"{dataset}: no selected cases", flush=True)
             return
-    if dataset == "wikidata":
-        archive = args.wikidata_archive or cached_archive(dataset, cache)
-        activate_wikidata(args, spec, filled, archive, cache)
-        return
+        # Wikidata has one projection for the entire configuration. CASE
+        # selects benchmark runs, never the predicates in the shared graph.
+        if dataset != "wikidata":
+            filled = selected
     if is_prepared(filled):
         print(f"{dataset}: already prepared", flush=True)
         return
     pipeline = args.la_rpq / "Datasets" / DATASETS[dataset][0]
     check_pipeline(dataset, pipeline)
-    local_archive = args.yago_archive
+    local_archive = args.wikidata_archive if dataset == "wikidata" else args.yago_archive
     archive = local_archive or cached_archive(dataset, cache)
     if not local_archive:
         download(dataset, archive, args.offline)
     print(f"Preparing {dataset} from {archive}", flush=True)
     with tempfile.TemporaryDirectory(prefix=f"{dataset}-", dir=cache) as directory:
-        prepare(dataset, filled, pipeline, archive, Path(directory), args.wikidata_full)
+        prepare(dataset, filled, pipeline, archive, Path(directory))
     print(f"{dataset}: prepared {len(filled)} cases", flush=True)
 
 
@@ -440,10 +328,9 @@ def main(argv=None):
                         help="local LA-RPQ checkout (default: LA_RPQ or la-rpq)")
     parser.add_argument("--yago-archive", type=Path, help="local simple Turtle .7z or .ttl, or N-Triples .nt")
     parser.add_argument("--wikidata-archive", type=Path, help="local WDBench .nt.bz2 or .nt")
-    parser.add_argument("--wikidata-full", action="store_true", default=False,
-                        help="keep every Wikidata prop/direct predicate")
     parser.add_argument("--offline", action="store_true", help="do not download; use cached or local archives")
-    parser.add_argument("--case", dest="cases", nargs="+", help="only prepare these query IDs")
+    parser.add_argument("--case", dest="cases", nargs="+",
+                        help="select datasets by query ID and limit YAGO2s preparation; Wikidata prepares all its cases")
     args = parser.parse_args(argv)
     datasets = list(dict.fromkeys(args.datasets or DATASETS))
     if set(datasets) - DATASETS.keys():
@@ -454,7 +341,6 @@ def main(argv=None):
         cache.mkdir(parents=True, exist_ok=True)
         with args.config.open("rb") as file:
             config = tomllib.load(file)
-        args.wikidata_config = config.get("wikidata", {})
         if args.cases:
             configured = {
                 case_id(case)
