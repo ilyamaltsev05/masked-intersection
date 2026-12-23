@@ -86,12 +86,12 @@ void sel(void *z, const void *x, GrB_Index i, GrB_Index j, const void *y)
     (void)i;
     (void)j;
     (void)y;
-    *((bool *)z) = (*((int64_t *)x) != 0);
+    *((bool *)z) = (*((int16_t *)x) != 0);
 }
 
 void band(void *z, const void *x, const void *y)
 {
-    *((bool *) z) = ((*(int64_t *) x) & (*(int64_t *) y)) != 0;
+    *((bool *) z) = ((*(int16_t *) x) & (*(int16_t *) y)) != 0;
 }
 
 
@@ -99,7 +99,7 @@ int main(int argc, char **argv)
 {
     char *endptr = NULL;
     long labels = argc > 1 ? strtol(argv[1], &endptr, 10) : 0;
-    if (labels < 1 || labels > 64 || *endptr != '\0' ||
+    if (labels < 1 || labels > 16 || *endptr != '\0' ||
         (argc != 2 * labels + 4 && argc != 2 * labels + 5))
     {
         error("usage: masked N first_matrix... second_matrix... first_states second_states [output]\n");
@@ -171,31 +171,31 @@ int main(int argc, char **argv)
 
     GrB_Matrix first_dfa, second_dfa;
 
-    TRY(GrB_Matrix_new(&first_dfa, GrB_INT64, first_size, first_size), code,
+    TRY(GrB_Matrix_new(&first_dfa, GrB_INT16, first_size, first_size), code,
         "Failed to allocate label matrix of first automaton");
-    TRY(GrB_Matrix_new(&second_dfa, GrB_INT64, second_size, second_size), code,
+    TRY(GrB_Matrix_new(&second_dfa, GrB_INT16, second_size, second_size), code,
         "Failed to allocate label matrix of second automaton");
 
     GrB_BinaryOp bitwise_and = malloc(sizeof(GrB_BinaryOp));
     if (!bitwise_and) { error("Failed to allocate proper bitwise and for kronecker with selector"); return 1; }
-    TRY(GrB_BinaryOp_new(&bitwise_and, &band, GrB_BOOL, GrB_INT64, GrB_INT64), code,
+    TRY(GrB_BinaryOp_new(&bitwise_and, &band, GrB_BOOL, GrB_INT16, GrB_INT16), code,
         "Failed to create bitwise and binop");
 
     GrB_Scalar two;
-    TRY(GrB_Scalar_new(&two, GrB_INT64), code, "Failed to allocate scalar 2 for merging automata matrices");
-    TRY(GrB_Scalar_setElement_INT64(two, 2), code, "Failed to set scalar's value");
+    TRY(GrB_Scalar_new(&two, GrB_INT16), code, "Failed to allocate scalar 2 for merging automata matrices");
+    TRY(GrB_Scalar_setElement_INT16(two, 2), code, "Failed to set scalar's value");
 
     for (int i = 0; i < decomposition_size; i++)
     {
-        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(first_dfa, NULL, NULL, GrB_TIMES_INT64, first_dfa, two, NULL),
+        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(first_dfa, NULL, NULL, GrB_TIMES_INT16, first_dfa, two, NULL),
             code, "Failed to shift first dfa decomposition element");
-        TRY(GrB_eWiseAdd(first_dfa, NULL, NULL, GrB_PLUS_INT64, first_dfa, first_decomp[i], NULL),
+        TRY(GrB_eWiseAdd(first_dfa, NULL, NULL, GrB_PLUS_INT16, first_dfa, first_decomp[i], NULL),
             code, "Failed to merge another label into first automaton matrix");
         GrB_free(first_decomp + i);
 
-        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(second_dfa, NULL, NULL, GrB_TIMES_INT64, second_dfa, two, NULL),
+        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(second_dfa, NULL, NULL, GrB_TIMES_INT16, second_dfa, two, NULL),
             code, "Failed to shift second dfa decomposition element");
-        TRY(GrB_eWiseAdd(second_dfa, NULL, NULL, GrB_PLUS_INT64, second_dfa, second_decomp[i], NULL),
+        TRY(GrB_eWiseAdd(second_dfa, NULL, NULL, GrB_PLUS_INT16, second_dfa, second_decomp[i], NULL),
             code, "Failed to merge another label into second automaton matrix");
         GrB_free(second_decomp + i);
     }
@@ -213,7 +213,7 @@ int main(int argc, char **argv)
     struct timespec start;
     clock_gettime(CLOCK_MONOTONIC, &start);
 
-    TRY(GrB_kronecker_sel (T, NULL, NULL, bitwise_and,
+    TRY(GrB_kronecker_sel (T, NULL, NULL, GrB_BAND_INT16,
         first_dfa, second_dfa, NULL, GrB_VALUENE_BOOL, thunk_scalar), code, "Failed Kronecker with selector");
 
     //GxB_Matrix_fprint (T, "T", GxB_SHORT, stdout);
@@ -241,13 +241,11 @@ int main(int argc, char **argv)
     for (GrB_Index k = 0; k < nstart; k++) sid[k] = (GrB_Index) sv[k];
     free(sv);
 
-    GrB_Vector reachable, frontier, nxt;
+    GrB_Vector reachable, frontier;
     TRY(GrB_Vector_new(&reachable, GrB_BOOL, intersection_states), code,
         "Failed to allocate vector of reachable states");
     TRY(GrB_Vector_new(&frontier, GrB_BOOL, intersection_states), code,
         "Failed to allocate BFS frontier vector");
-    TRY(GrB_Vector_new(&nxt, GrB_BOOL, intersection_states), code,
-        "Failed to allocate next BFS frontier vector");
 
     // frontier = s: every start-state tuple has the same true value.
     GrB_Scalar one;
@@ -269,46 +267,41 @@ int main(int argc, char **argv)
             "Failed to retrieve number of states in BFS frontier");
         if (nfrontier == 0) { break; }
 
-        // nxt = q_k T  (all states one transition away from the frontier)
-        TRY(GrB_vxm(nxt, NULL, NULL, GrB_LOR_LAND_SEMIRING_BOOL, frontier, T, NULL), code,
-            "Failed to advance BFS frontier over intersection graph");
-
-        // frontier = q_{k+1} = nxt AND NOT reachable  (drop already reached states)
-        TRY(GrB_Vector_eWiseMult_BinaryOp(frontier, reachable, NULL, GrB_LAND, nxt, nxt, GrB_DESC_RSC), code,
-            "Failed to remove already reachable states from BFS frontier");
+        // frontier<!reachable> = q_k T. All stored entries in T are edges.
+        TRY(GrB_vxm(frontier, reachable, NULL, GxB_ANY_PAIR_BOOL, frontier, T, GrB_DESC_RSC),
+            code, "Failed to advance BFS frontier over intersection graph");
 
         // reachable = r_{k+1} = r_k OR q_{k+1}
         TRY(GrB_Vector_eWiseAdd_BinaryOp(reachable, NULL, NULL, GrB_LOR, reachable, frontier, NULL), code,
             "Failed to merge BFS frontier into reachable states");
     }
     GrB_free(&frontier);
-    GrB_free(&nxt);
 
     GrB_Matrix Mask;
     TRY(GrB_Matrix_new(&Mask, GrB_BOOL, intersection_states, intersection_states), code,
         "Failed to allocate mask matrix");
 
-    GrB_Matrix diag, temp;
+    GrB_Matrix diag;
     TRY(GrB_Matrix_new(&diag, GrB_BOOL, intersection_states, intersection_states), code,
         "Failed to allocate diagonal matrix to get mask");
-    TRY(GrB_Matrix_new(&temp, GrB_BOOL, intersection_states, intersection_states), code,
-        "Failed to allocate temporary matrix to get mask");
     TRY(GxB_Matrix_diag(diag, reachable, 0, NULL), code,
         "Failed to form diagonal matrix from vector of reachable states");
     GrB_free(&reachable);
 
-    TRY(GrB_mxm(temp, NULL, NULL, GrB_LAND_LOR_SEMIRING_BOOL, diag, T, NULL), code,
+    // At the BFS fixed point, every edge from a reachable row also ends
+    // at a reachable state. Filtering source rows is sufficient.
+    TRY(GrB_mxm(Mask, NULL, NULL, GrB_LAND_LOR_SEMIRING_BOOL, diag, T, NULL), code,
         "Failed mxm to get Mask");
     GrB_free(&T);
-    TRY(GrB_mxm(Mask, NULL, NULL, GrB_LAND_LOR_SEMIRING_BOOL, temp, diag, NULL), code,
-        "Failed mxm to get Mask");
-    GrB_free(&diag); GrB_free(&temp);
+    GrB_free(&diag);
 
     GrB_Matrix result;
-    TRY(GrB_Matrix_new(&result, GrB_INT64, intersection_states, intersection_states),
+    TRY(GrB_Matrix_new(&result, GrB_INT16, intersection_states, intersection_states),
         code, "Failed to allocate matrix for result");
 
-    TRY(GrB_kronecker(result, Mask, NULL, GrB_BAND_INT64, first_dfa, second_dfa, GrB_NULL),
+    // All stored mask entries are true. Replace lets the fork reuse the
+    // result of the mask-driven kernel without applying the mask again.
+    TRY(GrB_kronecker(result, Mask, NULL, GrB_BAND_INT16, first_dfa, second_dfa, GrB_DESC_RS),
         code, "Failed final Kronecker with mask");
 
     struct timespec end;

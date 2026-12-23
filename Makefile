@@ -11,6 +11,7 @@ DATASETS ?= yago-2s wikidata
 CASE ?=
 WARMUPS ?= 3
 RUNS ?= 10
+TIMEOUT ?= 0
 FETCH_ARGS ?=
 RUN_DIR ?= results
 ALGORITHMS ?= masked tensor
@@ -61,17 +62,18 @@ _yago-converter: _configure
 	$(CMAKE) --build "$(CMAKE_BUILD_DIR)" --parallel "$(JOBS)" --target yago2s-full-mm
 
 fetch: $(YAGO_CONVERTER)
-	$(VENV_PYTHON) -m scripts.fetch $(SELECTED_DATASETS) $(FETCH_ARGS)
+	$(VENV_PYTHON) -m scripts.fetch $(SELECTED_DATASETS) $(if $(strip $(CASE)),--case $(CASE)) $(FETCH_ARGS)
 
 prepare: $(YAGO_CONVERTER)
-	$(VENV_PYTHON) -m scripts.fetch $(SELECTED_DATASETS) --offline $(FETCH_ARGS)
+	$(VENV_PYTHON) -m scripts.fetch $(SELECTED_DATASETS) $(if $(strip $(CASE)),--case $(CASE)) --offline $(FETCH_ARGS)
 
 test: masked
 	$(VENV_PYTHON) -m pytest -q test/test_intersection.py
 
 bench:
 	$(VENV_PYTHON) bench.py --group $(SELECTED_DATASETS) \
-		$(if $(strip $(CASE)),--case $(CASE)) --algorithm $(ALGORITHMS) --warmup_runs "$(WARMUPS)" --runs "$(RUNS)" --run-dir "$(RUN_DIR)"
+		$(if $(strip $(CASE)),--case $(CASE)) --algorithm $(ALGORITHMS) --warmup_runs "$(WARMUPS)" \
+		--runs "$(RUNS)" --timeout "$(TIMEOUT)" --run-dir "$(RUN_DIR)"
 
 plot:
 	$(VENV_PYTHON) -m scripts.plot_results "$(RUN_DIR)"

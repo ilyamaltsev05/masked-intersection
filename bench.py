@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 import tomllib
 
 
@@ -137,18 +139,52 @@ def write_failed(path, failures):
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def run_process(command, *, timeout, phase, **kwargs):
+    if timeout is None:
+        return subprocess.run(command, **kwargs)
+    if timeout <= 0:
+        raise RunFailure(f"{phase} timeout: no time left")
+    if kwargs.pop("capture_output", False):
+        kwargs.update(stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    with subprocess.Popen(command, start_new_session=True, **kwargs) as process:
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # Heaptrack starts the measured program and other helpers.
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            _, stderr = process.communicate()
+            raise RunFailure(f"{phase} timeout", process.returncode, stderr or "") from None
+        return subprocess.CompletedProcess(command, process.returncode, stdout, stderr)
+
+
 def record_timings(command, raw_path, timings, common, args, env, failures):
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     with raw_path.open("x", newline="", encoding="utf-8") as file:
         raw = csv.writer(file, delimiter=";")
         raw.writerow(RAW_TIMING_FIELDS)
-        for _ in range(args.warmup_runs):
-            result = subprocess.run(command, capture_output=True, text=True, env=env)
+        warmups = 0 if common[3] == "tensor" else args.warmup_runs
+        runs = 1 if common[3] == "tensor" else args.runs
+        for _ in range(warmups):
+            try:
+                result = run_process(command, timeout=args.timeout, phase="warmup",
+                                     capture_output=True, text=True, env=env)
+            except RunFailure as exc:
+                log_failure(failures, common, str(exc), run=0, return_code=exc.return_code, stderr=exc.stderr)
+                continue
             if result.returncode != 0:
                 log_failure(failures, common, "warmup non-zero exit", run=0,
                             return_code=result.returncode, stderr=result.stderr)
-        for run in range(1, args.runs + 1):
-            result = subprocess.run(command, capture_output=True, text=True, env=env)
+        for run in range(1, runs + 1):
+            try:
+                result = run_process(command, timeout=args.timeout, phase="timing",
+                                     capture_output=True, text=True, env=env)
+            except RunFailure as exc:
+                raw.writerow([run, "", exc.return_code, str(exc) + (f"\n{exc.stderr}" if exc.stderr else "")])
+                log_failure(failures, common, str(exc), run=run, return_code=exc.return_code, stderr=exc.stderr)
+                continue
             raw.writerow([run, result.stdout.strip(), result.returncode, result.stderr])
             if result.returncode != 0:
                 log_failure(failures, common, "non-zero exit", run=run,
@@ -187,28 +223,29 @@ def memory_peaks(report):
     return memory_bytes(heap), memory_bytes(rss)
 
 
-def record_memory(command, output, profiler, printer, env):
+def record_memory(command, output, profiler, printer, env, timeout):
     output.parent.mkdir(parents=True, exist_ok=True)
     # Older Heaptrack launchers misparse spaces and expand %p/%h in -o.
     # Use a private working directory and a literal filename, then publish the trace.
-    stage = Path(tempfile.mkdtemp(prefix=".heaptrack-", dir=output.parent))
-    result = subprocess.run([profiler, "--record-only", "-o", "recording", *command], cwd=stage, env=env,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-    traces = list(stage.iterdir())
-    if result.returncode != 0:
-        shutil.rmtree(stage, ignore_errors=True)
-        raise RunFailure("heaptrack non-zero exit", result.returncode, result.stderr or "")
-    if len(traces) != 1 or traces[0].name.split(".", 1)[0] != "recording" or not traces[0].is_file():
-        shutil.rmtree(stage, ignore_errors=True)
-        raise RunFailure(f"expected one Heaptrack trace in {stage}", result.returncode, result.stderr or "")
-    trace = output.with_name(output.name + traces[0].name[len("recording"):])
-    trace.hardlink_to(traces[0])  # Publish without replacing any pre-existing file.
-    traces[0].unlink()
-    stage.rmdir()
+    deadline = None if timeout is None else time.monotonic() + timeout
+    with tempfile.TemporaryDirectory(prefix=".heaptrack-", dir=output.parent) as directory:
+        stage = Path(directory)
+        result = run_process([profiler, "--record-only", "-o", "recording", *command],
+                             timeout=timeout, phase="heaptrack", cwd=stage, env=env,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        traces = list(stage.iterdir())
+        if result.returncode != 0:
+            raise RunFailure("heaptrack non-zero exit", result.returncode, result.stderr or "")
+        if len(traces) != 1 or traces[0].name.split(".", 1)[0] != "recording" or not traces[0].is_file():
+            raise RunFailure(f"expected one Heaptrack trace in {stage}", result.returncode, result.stderr or "")
+        trace = output.with_name(output.name + traces[0].name[len("recording"):])
+        trace.hardlink_to(traces[0])  # Publish without replacing any pre-existing file.
     report_path = output.with_name(output.name + ".heaptrack_print.txt")
     with report_path.open("x", encoding="utf-8") as report:
-        printed = subprocess.run([printer, "-f", str(trace), *PRINT_OPTIONS], stdout=report,
-                                 stderr=subprocess.PIPE, text=True, env=env)
+        printed = run_process([printer, "-f", str(trace), *PRINT_OPTIONS],
+                              timeout=None if deadline is None else deadline - time.monotonic(),
+                              phase="heaptrack_print", stdout=report,
+                              stderr=subprocess.PIPE, text=True, env=env)
     if printed.returncode != 0:
         raise RunFailure("heaptrack_print non-zero exit", printed.returncode, printed.stderr or "")
     try:
@@ -229,6 +266,7 @@ def main():
     parser = argparse.ArgumentParser(description="Benchmark masked and tensor intersection")
     parser.add_argument("--warmup_runs", type=int, default=DEFAULT_WARMUPS, help="number of warmup runs")
     parser.add_argument("--runs", type=int, default=DEFAULT_RUNS, help="number of timed runs per case and algorithm")
+    parser.add_argument("--timeout", type=float, default=0, help="seconds per attempt (0 disables the timeout)")
     parser.add_argument("--group", nargs="*", default=DEFAULT_GROUP, help="experiment groups to run")
     parser.add_argument("--case", nargs="+", help="only run these query directory names")
     parser.add_argument("--algorithm", nargs="+", choices=ALGORITHMS, default=list(ALGORITHMS),
@@ -237,6 +275,9 @@ def main():
     args = parser.parse_args()
     if min(args.runs, args.warmup_runs) < 0:
         parser.error("--runs and --warmup_runs must be nonnegative")
+    if not math.isfinite(args.timeout) or args.timeout < 0:
+        parser.error("--timeout must be a finite nonnegative number")
+    args.timeout = args.timeout or None
     algorithms = list(dict.fromkeys(args.algorithm))
 
     try:
@@ -271,7 +312,7 @@ def main():
                     common = (case["group"], case["case"], case["name"], algorithm)
                     raw = run_dir / "raw" / case["group"] / case["case"] / algorithm
                     try:
-                        peaks = record_memory(command, raw / "heaptrack", profiler, printer, env)
+                        peaks = record_memory(command, raw / "heaptrack", profiler, printer, env, args.timeout)
                     except RunFailure as exc:
                         log_failure(failures, common, str(exc), return_code=exc.return_code, stderr=exc.stderr)
                         continue

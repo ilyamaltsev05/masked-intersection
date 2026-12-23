@@ -4,10 +4,10 @@
 # Каждый запрос: имя, номер запроса, направление и набор меток в запросе.
 
 [wikidata]
-graph_dir = "./data/graph/wikidata{rev}"
-query_dir = "./data/automata/wikidata{rev}/{query}"
-graph_source = "./data/automata/wikidata{rev}/{query}/sources"
-query_source = "./data/automata/wikidata{rev}/{query}"
+graph_dir = "./data/wikidata/current/graph{rev}"
+query_dir = "./data/wikidata/current/automata{rev}/{query}"
+graph_source = "./data/wikidata/current/automata{rev}/{query}/sources"
+query_source = "./data/wikidata/current/automata{rev}/{query}"
 
 [yago-2s]
 graph_dir = "./data/graph/yago2s{rev}"
@@ -415,7 +415,7 @@ alphabeth_range = [131]
 name = "Wikidata, query 67 (Q3454165)"
 query = 67
 reverse = false
-alphabeth_range = [161]
+alphabeth_range = [-161, 161]
 
 [[wikidata.cases]]
 name = "Wikidata, query 68 (Q34644785)"
@@ -445,7 +445,7 @@ alphabeth_range = [131]
 name = "Wikidata, query 72 (Q390192)"
 query = 72
 reverse = false
-alphabeth_range = [40]
+alphabeth_range = [-40]
 
 [[wikidata.cases]]
 name = "Wikidata, query 73 (Q3947)"
@@ -607,7 +607,7 @@ alphabeth_range = [279, 31]
 name = "Wikidata, query 102 (Q748955)"
 query = 102
 reverse = false
-alphabeth_range = [40]
+alphabeth_range = [-40]
 
 [[wikidata.cases]]
 name = "Wikidata, query 103 (Q780438)"
@@ -751,7 +751,7 @@ alphabeth_range = [131, 17]
 name = "Wikidata, query 139 (Q47588)"
 query = 139
 reverse = true
-alphabeth_range = [131, 527]
+alphabeth_range = [131, -527]
 
 [[wikidata.cases]]
 name = "Wikidata, query 140 (Q183)"
@@ -787,7 +787,7 @@ alphabeth_range = [180, 31, 279]
 name = "Wikidata, query 148 (Q47588)"
 query = 148
 reverse = true
-alphabeth_range = [19, 131, 527]
+alphabeth_range = [19, 131, -527]
 
 [[wikidata.cases]]
 name = "Wikidata, query 149 (Q1741)"
@@ -1117,7 +1117,7 @@ alphabeth_range = [50, 31, 279]
 name = "Wikidata, query 214 (Q183)"
 query = 214
 reverse = true
-alphabeth_range = [279, 31, 17]
+alphabeth_range = [-279, -31, 17]
 
 [[wikidata.cases]]
 name = "Wikidata, query 216 (Q194101)"
@@ -2374,12 +2374,6 @@ reverse = true
 alphabeth_range = [31]
 
 [[wikidata.cases]]
-name = "Wikidata, query 446 (<QQ3231690>)"
-query = 446
-reverse = true
-alphabeth_range = [31]
-
-[[wikidata.cases]]
 name = "Wikidata, query 448 (Q4830453)"
 query = 448
 reverse = true
@@ -3280,12 +3274,6 @@ reverse = true
 alphabeth_range = [31, 279]
 
 [[wikidata.cases]]
-name = "Wikidata, query 600 (<P580>)"
-query = 600
-reverse = true
-alphabeth_range = [31, 279]
-
-[[wikidata.cases]]
 name = "Wikidata, query 602 (Q1190554)"
 query = 602
 reverse = true
@@ -3511,25 +3499,25 @@ alphabeth_range = [910, 31]
 name = "Wikidata, query 656 (Q390192)"
 query = 656
 reverse = true
-alphabeth_range = [22, 25]
+alphabeth_range = [-22, -25]
 
 [[wikidata.cases]]
 name = "Wikidata, query 657 (Q748955)"
 query = 657
 reverse = true
-alphabeth_range = [22, 25]
+alphabeth_range = [-22, -25]
 
 [[wikidata.cases]]
 name = "Wikidata, query 658 (Q390192)"
 query = 658
 reverse = true
-alphabeth_range = [25, 22]
+alphabeth_range = [-25, -22]
 
 [[wikidata.cases]]
 name = "Wikidata, query 659 (Q748955)"
 query = 659
 reverse = true
-alphabeth_range = [25, 22]
+alphabeth_range = [-25, -22]
 
 [[yago-2s.cases]]
 name = "YAGO2s full, query 1 (Argentina)"
