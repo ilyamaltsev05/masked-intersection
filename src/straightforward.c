@@ -42,7 +42,7 @@ int load_dfa(char **argv, int labels, int automaton_number, GrB_Matrix *A)
 
 void band(void *z, const void *x, const void *y)
 {
-    *((bool *) z) = ((*(int64_t *) x) & (*(int64_t *) y)) != 0;
+    *((bool *) z) = ((*(int16_t *) x) & (*(int16_t *) y)) != 0;
 }
 
 
@@ -87,25 +87,25 @@ int main(int argc, char **argv)
 
     GrB_Matrix first_dfa, second_dfa;
 
-    TRY(GrB_Matrix_new(&first_dfa, GrB_INT64, first_states, first_states), code,
+    TRY(GrB_Matrix_new(&first_dfa, GrB_INT16, first_states, first_states), code,
         "Failed to allocate label matrix of first automaton");
-    TRY(GrB_Matrix_new(&second_dfa, GrB_INT64, second_states, second_states), code,
+    TRY(GrB_Matrix_new(&second_dfa, GrB_INT16, second_states, second_states), code,
         "Failed to allocate label matrix of second automaton");
 
     GrB_Scalar two;
-    TRY(GrB_Scalar_new(&two, GrB_INT64), code, "Failed to allocate scalar 2 for merging automata matrices");
-    TRY(GrB_Scalar_setElement_INT64(two, 2), code, "Failed to set scalar's value");
+    TRY(GrB_Scalar_new(&two, GrB_INT16), code, "Failed to allocate scalar 2 for merging automata matrices");
+    TRY(GrB_Scalar_setElement_INT16(two, 2), code, "Failed to set scalar's value");
 
     for (int i = 0; i < decomposition_size; i++)
     {
-        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(first_dfa, NULL, NULL, GrB_TIMES_INT64, first_dfa, two, NULL),
+        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(first_dfa, NULL, NULL, GrB_TIMES_INT16, first_dfa, two, NULL),
             code, "Failed to shift first dfa decomposition element");
-        TRY(GrB_eWiseAdd(first_dfa, NULL, NULL, GrB_PLUS_INT64, first_dfa, first_decomp[i], NULL),
+        TRY(GrB_eWiseAdd(first_dfa, NULL, NULL, GrB_PLUS_INT16, first_dfa, first_decomp[i], NULL),
             code, "Failed to merge another label into first automaton matrix");
         GrB_free(first_decomp + i);
-        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(second_dfa, NULL, NULL, GrB_TIMES_INT64, second_dfa, two, NULL),
+        TRY(GrB_Matrix_apply_BinaryOp2nd_Scalar(second_dfa, NULL, NULL, GrB_TIMES_INT16, second_dfa, two, NULL),
             code, "Failed to shift second dfa decomposition element");
-        TRY(GrB_eWiseAdd(second_dfa, NULL, NULL, GrB_PLUS_INT64, second_dfa, second_decomp[i], NULL),
+        TRY(GrB_eWiseAdd(second_dfa, NULL, NULL, GrB_PLUS_INT16, second_dfa, second_decomp[i], NULL),
             code, "Failed to merge another label into second automaton matrix");
         GrB_free(second_decomp + i);
     }
@@ -116,12 +116,12 @@ int main(int argc, char **argv)
     free(second_decomp);
 
     GrB_Matrix result;
-    TRY(GrB_Matrix_new(&result, GrB_INT64, intersection_states, intersection_states),
+    TRY(GrB_Matrix_new(&result, GrB_INT16, intersection_states, intersection_states),
         code, "Failed to allocate matrix for result");
 
     struct timespec start;
     clock_gettime(CLOCK_MONOTONIC, &start);
-    TRY(GrB_kronecker(result, NULL, NULL, GrB_BAND_INT64, first_dfa, second_dfa, NULL),
+    TRY(GrB_kronecker(result, NULL, NULL, GrB_BAND_INT16, first_dfa, second_dfa, NULL),
         code, "Failed to evaluate kronecker");
 
     struct timespec end;

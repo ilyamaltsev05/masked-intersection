@@ -2,6 +2,8 @@
 
 import argparse
 import bz2
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -159,6 +161,20 @@ def output_dir(stage, path):
     return stage / workspace_output(path)
 
 
+def transpose_replace(source, destination):
+    """Transpose to a sibling temporary file, then atomically replace owned output."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(prefix=f".{destination.name}.", dir=destination.parent,
+                                     delete=False) as temporary:
+        staged = Path(temporary.name)
+    try:
+        staged.unlink()
+        transpose_matrix(source, staged)
+        staged.replace(destination)
+    finally:
+        staged.unlink(missing_ok=True)
+
+
 def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
     paths = {}
     for predicate, number in labels.items():
@@ -179,8 +195,8 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
             source, target = target, source
             meta[1], meta[2] = meta[2], meta[1]
         starts = list(map(int, meta[1].split()))[1:]
-        if source <= 0 or target != 0 or len(starts) != 1:
-            raise ValueError(f"{query}: masked requires one graph source and one automaton start state")
+        if source <= 0 or target != 0 or not starts:
+            raise ValueError(f"{query}: masked requires one graph source and at least one automaton start state")
         matrices = {
             paths[abs(int(path.stem))] * (-1 if path.stem.startswith("-") else 1): path
             for path in query.glob("*.txt") if path.stem.lstrip("-").isdigit()
@@ -207,7 +223,7 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
             for label in (slot, -slot) if -slot in inverse else (slot,):
                 src, dst = graph / f"{number}.txt", destination / f"{label}.txt"
                 if reverse != (label < 0):
-                    transpose_matrix(src, dst)
+                    transpose_replace(src, dst)
                 else:
                     shutil.copyfile(src, dst)
 
@@ -223,7 +239,7 @@ def prepare_matrices(dataset, cases, graph, compiled, labels, stage):
             if label not in matrices:
                 write_empty(path, size)
             elif reverse:
-                transpose_matrix(matrices[label], path)
+                transpose_replace(matrices[label], path)
             else:
                 shutil.copyfile(matrices[label], path)
         for key, values in (("graph_source", [source]), ("query_source", starts)):
@@ -249,13 +265,13 @@ def check_pipeline(dataset, pipeline, yago_converter):
                                     "build the yago2s-full-mm CMake target or use --yago-converter")
 
 
-def prepare(dataset, cases, pipeline, archive, work, wikidata_full, yago_converter):
+def prepare(dataset, cases, pipeline, archive, work, wikidata_full, yago_converter, output_root=None):
     selected = select_queries(dataset, pipeline, cases, work)
     graph = work / "graph"
     convert_graph(dataset, archive, pipeline, selected, graph, work, wikidata_full, yago_converter)
     reserved = ("<hasPredecessor>", "<hasSuccessor>") if dataset == "yago-2s" else ()
     compiled, labels = compile_queries(pipeline, graph, work, selected, reserved)
-    prepare_matrices(dataset, cases, graph, compiled, labels, Path.cwd())
+    prepare_matrices(dataset, cases, graph, compiled, labels, output_root or Path.cwd())
 
 
 def is_prepared(cases):
@@ -273,12 +289,130 @@ def is_prepared(cases):
     return True
 
 
+DEFAULT_WIKIDATA_LAYOUT = {
+    "graph_dir": "./data/wikidata/current/graph{rev}",
+    "query_dir": "./data/wikidata/current/automata{rev}/{query}",
+    "graph_source": "./data/wikidata/current/automata{rev}/{query}/sources",
+    "query_source": "./data/wikidata/current/automata{rev}/{query}",
+}
+
+
+def scope_paths(cases, scope):
+    scoped = []
+    for case in cases:
+        converted = dict(case)
+        for key in OUTPUT_PATHS:
+            converted[key] = converted[key].replace("/current/", f"/snapshots/{scope}/")
+        scoped.append(converted)
+    return scoped
+
+
+def wikidata_scope(args, cases, archive, pipeline):
+    source_digest = hashlib.sha256()
+    for name in ("deprefix-sparql", "nt-to-mm", "sparql-queries.txt", "sparql-to-fa"):
+        source_digest.update(hashlib.sha256((pipeline / name).read_bytes()).digest())
+    archive_identity = (
+        [str(archive.resolve()), archive.suffix]
+        if args.wikidata_archive else ["default-url", DATASETS["wikidata"][1]]
+    )
+    identity = {
+        "cache_format": 2,
+        "full": bool(args.wikidata_full),
+        "archive": archive_identity,
+        "pipeline": source_digest.hexdigest(),
+        "pyformlang": version("pyformlang"),
+        "config": args.wikidata_config,
+    }
+    digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:20]
+    ids = hashlib.sha256(",".join(sorted(case_id(case) for case in cases)).encode()).hexdigest()[:20]
+    return digest, ids
+
+
+def archive_fingerprint(archive):
+    stat = archive.stat()
+    identity = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    return hashlib.sha256(repr(identity).encode()).hexdigest()[:20]
+
+
+def activate_wikidata(args, spec, cases, archive, cache):
+    layout = {key: spec[key] for key in OUTPUT_PATHS}
+    if layout != DEFAULT_WIKIDATA_LAYOUT:
+        if args.wikidata_archive or args.wikidata_full:
+            raise ValueError("--wikidata-archive and --wikidata-full require the default "
+                             "data/wikidata/current output layout")
+        if is_prepared(cases):
+            print("wikidata: custom output paths already prepared; reusing without modification")
+            return
+        raise ValueError("Wikidata preparation requires the default data/wikidata/current layout; "
+                         "custom layouts may be benchmarked when already prepared")
+    pipeline = args.la_rpq / "Datasets" / DATASETS["wikidata"][0]
+    check_pipeline("wikidata", pipeline, args.yago_converter)
+    base, ids = wikidata_scope(args, cases, archive, pipeline)
+    # When the default archive was removed, an existing completed snapshot
+    # can still be reused without downloading the archive again.
+    fingerprint = archive_fingerprint(archive) if args.wikidata_archive or archive.exists() else None
+    prefix = f"{base}-{fingerprint}-" if fingerprint is not None else f"{base}-"
+    root = Path("data/wikidata").absolute()
+    if root.is_symlink() or root.parent.is_symlink():
+        raise ValueError(f"{root}: Wikidata snapshot root must not be a symlink")
+    snapshots = root / "snapshots"
+    if snapshots.is_symlink():
+        raise ValueError(f"{snapshots}: snapshot directory must not be a symlink")
+    snapshots.mkdir(parents=True, exist_ok=True)
+    candidates = []
+    for candidate in snapshots.iterdir():
+        if candidate.is_symlink() or not candidate.is_dir() or not candidate.name.startswith(prefix):
+            continue
+        if is_prepared(scope_paths(cases, candidate.name)):
+            candidates.append(candidate)
+    active = root / "current"
+    active_target = active.resolve(strict=False) if active.is_symlink() else None
+    preferred = next((candidate for candidate in candidates if candidate == active_target), None)
+    exact = snapshots / f"{prefix}{ids}"
+    target = preferred or (exact if exact in candidates else min(candidates, default=None))
+    if target is not None:
+        print(f"wikidata: reusing compatible snapshot {target.name}", flush=True)
+    else:
+        if fingerprint is None:
+            download("wikidata", archive, args.offline)
+            fingerprint = archive_fingerprint(archive)
+        scope = f"{base}-{fingerprint}-{ids}"
+        target = snapshots / scope
+        if target.exists() or target.is_symlink():
+            raise ValueError(f"{target}: refusing to overwrite an existing Wikidata snapshot")
+        with tempfile.TemporaryDirectory(prefix=".wikidata-stage-", dir=snapshots) as stage, \
+             tempfile.TemporaryDirectory(prefix="wikidata-work-", dir=cache) as work:
+            prepare("wikidata", scope_paths(cases, scope), pipeline, archive, Path(work),
+                    args.wikidata_full, args.yago_converter, output_root=Path(stage))
+            if archive_fingerprint(archive) != fingerprint:
+                raise ValueError(f"{archive}: archive changed during Wikidata preparation")
+            built = Path(stage) / "data/wikidata/snapshots" / scope
+            if not built.is_dir():
+                raise ValueError("Wikidata preparation did not produce its scoped snapshot")
+            built.rename(target)
+    if target != active_target:
+        with tempfile.TemporaryDirectory(prefix=".wikidata-link-", dir=root) as directory:
+            temporary_link = Path(directory) / "current"
+            temporary_link.symlink_to(Path("snapshots") / target.name)
+            temporary_link.replace(active)
+    print(f"wikidata: active snapshot {target.name}", flush=True)
+
+
 def prepare_dataset(args, dataset, spec, cache):
     cases = spec.get("cases", [])
     if not cases:
         raise ValueError(f"{args.config}: no cases configured for {dataset}")
     layout = {key: spec[key] for key in OUTPUT_PATHS}
     filled = [{**case, **fill_paths(layout, case)} for case in cases]
+    if args.cases:
+        filled = [case for case in filled if case_id(case) in args.cases]
+        if not filled:
+            print(f"{dataset}: no selected cases", flush=True)
+            return
+    if dataset == "wikidata":
+        archive = args.wikidata_archive or cached_archive(dataset, cache)
+        activate_wikidata(args, spec, filled, archive, cache)
+        return
     if is_prepared(filled):
         print(f"{dataset}: already prepared", flush=True)
         return
@@ -304,8 +438,10 @@ def main(argv=None):
                         help="YAGO2s converter executable (default: build/yago2s-full-mm)")
     parser.add_argument("--yago-archive", type=Path, help="local simple Turtle .7z or .ttl")
     parser.add_argument("--wikidata-archive", type=Path, help="local WDBench .nt.bz2 or .nt")
-    parser.add_argument("--wikidata-full", action="store_true", help="keep every Wikidata prop/direct predicate")
+    parser.add_argument("--wikidata-full", action="store_true", default=False,
+                        help="keep every Wikidata prop/direct predicate")
     parser.add_argument("--offline", action="store_true", help="do not download; use cached or local archives")
+    parser.add_argument("--case", dest="cases", nargs="+", help="only prepare these query IDs")
     args = parser.parse_args(argv)
     args.yago_converter = args.yago_converter.absolute()
     datasets = list(dict.fromkeys(args.datasets or DATASETS))
@@ -317,6 +453,16 @@ def main(argv=None):
         cache.mkdir(parents=True, exist_ok=True)
         with args.config.open("rb") as file:
             config = tomllib.load(file)
+        args.wikidata_config = config.get("wikidata", {})
+        if args.cases:
+            configured = {
+                case_id(case)
+                for dataset in datasets
+                for case in (config.get(dataset) or {}).get("cases", [])
+            }
+            unknown = set(args.cases) - configured
+            if unknown:
+                raise ValueError(f"unknown case IDs for selected datasets: {sorted(unknown)}")
         for dataset in datasets:
             prepare_dataset(args, dataset, config.get(dataset) or {}, cache)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

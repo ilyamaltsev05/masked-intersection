@@ -27,7 +27,15 @@
 
 ```bash
 git clone git@github.com:ilyamaltsev05/masked-intersection.git && cd masked-intersection
-make all
+```
+
+К Wikidata суммарно >500 запросов, запуск на всех (`make all`) займёт крайне много времени.
+Запустить только на части запросов можно:
+```bash
+make deps
+make reproduce DATASETS=wikidata \
+  WARMUPS=1 RUNS=7 TIMEOUT=180 \
+  CASE='11 316 234 203 149 627 130 355 607 3 1 2 426 72 640 643 5 7 38 67 656 120 124 133 214 116'
 ```
 
 ### Как собирать по частям
@@ -50,9 +58,10 @@ make all
 | Переменная | По умолчанию | Назначение |
 |---|---|---|
 | `DATASETS` | `yago-2s wikidata` | Графы и запросы для `fetch`/`prepare`/`bench`. |
-| `CASE` | — | Запрос для `bench` |
-| `WARMUPS` | `3` | Число прогревочных запусков `bench`. |
-| `RUNS` | `10` | Число измеряемых запусков `bench`. |
+| `CASE` | — | ID запросов через пробел для `fetch`, `prepare` и `bench`. |
+| `WARMUPS` | `3` | Число прогревочных запусков `masked`. |
+| `RUNS` | `10` | Число замеров времени для `masked`. |
+| `TIMEOUT` | `0` | Таймаутт в секундах на каждый отдельный запуск (включает загрузку матриц). `0` --- время неограничено. |
 | `RUN_DIR` | `results` | Директория результатов для `bench` и `plot`. |
 | `ALGORITHMS` | `masked tensor` | Алгоритмы для `bench` (`masked`, `tensor` или оба). |
 | `FETCH_ARGS` | — | Дополнительные аргументы `scripts/fetch.py` (локальные архивы, `--wikidata-full`). |
@@ -65,7 +74,3 @@ make prepare DATASETS=wikidata FETCH_ARGS='--wikidata-archive /path/to/truthy_di
 make bench DATASETS=yago-2s CASE=1 WARMUPS=3 RUNS=10
 make plot
 ```
-
-Локальные архивы передаются через `FETCH_ARGS`: `--yago-archive` (`.7z`/`.ttl`)
-и `--wikidata-archive` (`.nt.bz2`/`.nt`). Флаг `--wikidata-full` сохраняет все
-`prop/direct`-предикаты вместо проекции под настроенные запросы.
