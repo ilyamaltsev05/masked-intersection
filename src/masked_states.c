@@ -81,20 +81,6 @@ void f(void *z, const void *x, const void *y)
 }
 
 
-void sel(void *z, const void *x, GrB_Index i, GrB_Index j, const void *y)
-{
-    (void)i;
-    (void)j;
-    (void)y;
-    *((bool *)z) = (*((int64_t *)x) != 0);
-}
-
-void band(void *z, const void *x, const void *y)
-{
-    *((bool *) z) = ((*(int64_t *) x) & (*(int64_t *) y)) != 0;
-}
-
-
 int main(int argc, char **argv)
 {
     char *endptr = NULL;
@@ -176,11 +162,6 @@ int main(int argc, char **argv)
     TRY(GrB_Matrix_new(&second_dfa, GrB_INT64, second_size, second_size), code,
         "Failed to allocate label matrix of second automaton");
 
-    GrB_BinaryOp bitwise_and = malloc(sizeof(GrB_BinaryOp));
-    if (!bitwise_and) { error("Failed to allocate proper bitwise and for kronecker with selector"); return 1; }
-    TRY(GrB_BinaryOp_new(&bitwise_and, &band, GrB_BOOL, GrB_INT64, GrB_INT64), code,
-        "Failed to create bitwise and binop");
-
     GrB_Scalar two;
     TRY(GrB_Scalar_new(&two, GrB_INT64), code, "Failed to allocate scalar 2 for merging automata matrices");
     TRY(GrB_Scalar_setElement_INT64(two, 2), code, "Failed to set scalar's value");
@@ -207,14 +188,14 @@ int main(int argc, char **argv)
     //GxB_Matrix_fprint(second_dfa, "graph", GxB_SHORT, stdout);
 
     GrB_Scalar thunk_scalar = NULL;
-    TRY(GrB_Scalar_new (&thunk_scalar, GrB_BOOL), code, "Failed to allocate false scalar");
-    TRY(GrB_Scalar_setElement_BOOL (thunk_scalar, false), code, "Failed to set false scalar's value");
+    TRY(GrB_Scalar_new (&thunk_scalar, GrB_INT64), code, "Failed to allocate zero scalar");
+    TRY(GrB_Scalar_setElement_INT64 (thunk_scalar, 0), code, "Failed to set zero scalar's value");
 
     struct timespec start;
     clock_gettime(CLOCK_MONOTONIC, &start);
 
-    TRY(GrB_kronecker_sel (T, NULL, NULL, bitwise_and,
-        first_dfa, second_dfa, NULL, GrB_VALUENE_BOOL, thunk_scalar), code, "Failed Kronecker with selector");
+    TRY(GrB_kronecker_sel (T, NULL, NULL, GrB_BAND_INT64,
+        first_dfa, second_dfa, NULL, GrB_VALUENE_INT64, thunk_scalar), code, "Failed Kronecker with selector");
 
     //GxB_Matrix_fprint (T, "T", GxB_SHORT, stdout);
 
