@@ -9,6 +9,10 @@ compile_commands.json
 /data/graph/yago2s-rev/
 /data/automata/yago2s/
 /data/automata/yago2s-rev/
+/data/graph/yago2s-la-rpq/
+/data/graph/yago2s-la-rpq-rev/
+/data/automata/yago2s-la-rpq/
+/data/automata/yago2s-la-rpq-rev/
 /data/raw/
 /data/graph/wikidata/
 /data/graph/wikidata-rev/

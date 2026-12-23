@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MaskedIntersection LANGUAGES C CXX)
+project(MaskedIntersection LANGUAGES C)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -79,6 +79,3 @@ foreach(target IN ITEMS masked tensor)
         _POSIX_C_SOURCE=200809L BENCHMARK_GRAPHBLAS_CACHE_PATH="${jit_cache}")
     target_link_libraries(${target} PRIVATE LAGraph_static)
 endforeach()
-
-add_executable(yago2s-full-mm scripts/yago2s_full_mm.cpp)
-target_compile_features(yago2s-full-mm PRIVATE cxx_std_17)

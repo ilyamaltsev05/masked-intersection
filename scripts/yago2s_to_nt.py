@@ -24,13 +24,13 @@ def resource(token):
     return b"<" + BASE + iri + b">"
 
 
-def convert(src, dst):
+def convert(src, dst, ntriples=False):
     for line in src:
         if line.startswith(b"@base"):
             if line.split()[1] != b"<" + BASE + b">":
                 raise ValueError(f"unexpected YAGO2s base: {line!r}")
             continue
-        fields = line.split(b"\t", 3)
+        fields = line.split(None, 3) if ntriples else line.split(b"\t", 3)
         if len(fields) != 4 or fields[3].strip() != b".":
             continue
         p, o = resource(fields[1]), resource(fields[2])

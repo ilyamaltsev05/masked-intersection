@@ -10,10 +10,10 @@ graph_source = "./data/wikidata/current/automata{rev}/{query}/sources"
 query_source = "./data/wikidata/current/automata{rev}/{query}"
 
 [yago-2s]
-graph_dir = "./data/graph/yago2s{rev}"
-query_dir = "./data/automata/yago2s{rev}/{query}"
-graph_source = "./data/automata/yago2s{rev}/{query}/sources"
-query_source = "./data/automata/yago2s{rev}/{query}"
+graph_dir = "./data/graph/yago2s-la-rpq{rev}"
+query_dir = "./data/automata/yago2s-la-rpq{rev}/{query}"
+graph_source = "./data/automata/yago2s-la-rpq{rev}/{query}/sources"
+query_source = "./data/automata/yago2s-la-rpq{rev}/{query}"
 
 [[wikidata.cases]]
 name = "Wikidata, query 1 (Q10281806)"
@@ -3520,43 +3520,43 @@ reverse = true
 alphabeth_range = [-25, -22]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 1 (Argentina)"
+name = "YAGO2s, query 1 (Argentina)"
 query = 1
 reverse = true
-alphabeth_range = [30, 7, 17, 24]
+alphabeth_range = ["dealsWith", "isLocatedIn", "livesIn", "isMarriedTo"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 2 (Japan)"
+name = "YAGO2s, query 2 (Japan)"
 query = 2
 reverse = true
-alphabeth_range = [18, 7, 30, 17]
+alphabeth_range = ["hasChild", "isLocatedIn", "dealsWith", "livesIn"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 3 (Sweden)"
+name = "YAGO2s, query 3 (Sweden)"
 query = 3
 reverse = true
-alphabeth_range = [30, 20, 7, 17]
+alphabeth_range = ["dealsWith", "influences", "isLocatedIn", "livesIn"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 4 (United States)"
+name = "YAGO2s, query 4 (United States)"
 query = 4
 reverse = true
-alphabeth_range = [30, 7, 17]
+alphabeth_range = ["dealsWith", "isLocatedIn", "livesIn"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 5 (India; no hasSuccessor edges)"
+name = "YAGO2s, query 5 (India)"
 query = 5
 reverse = true
-alphabeth_range = [17, 30, 7, 90]
+alphabeth_range = ["livesIn", "dealsWith", "isLocatedIn", "hasSuccessor"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 6 (Germany; no hasPredecessor edges)"
+name = "YAGO2s, query 6 (Germany)"
 query = 6
 reverse = true
-alphabeth_range = [17, 30, 7, 89]
+alphabeth_range = ["livesIn", "dealsWith", "isLocatedIn", "hasPredecessor"]
 
 [[yago-2s.cases]]
-name = "YAGO2s full, query 7 (Netherlands)"
+name = "YAGO2s, query 7 (Netherlands)"
 query = 7
 reverse = true
-alphabeth_range = [30, 7, 17, 32]
+alphabeth_range = ["dealsWith", "isLocatedIn", "livesIn", "hasAcademicAdvisor"]

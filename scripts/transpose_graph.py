@@ -21,6 +21,24 @@ def graph_labels(graph):
     return labels
 
 
+def case_label_ids(case, labels=None):
+    """Resolve named labels against a prepared graph, preserving their bit order."""
+    ids = []
+    for label in case["alphabeth_range"]:
+        if isinstance(label, str):
+            if labels is None:
+                labels = graph_labels(Path(case["graph_dir"]))
+            reverse = label.startswith("^")
+            predicate = f"<{label.removeprefix('^')}>"
+            if predicate not in labels:
+                raise ValueError(f"{case['name']}: unknown graph predicate {label}")
+            label = -labels[predicate] if reverse else labels[predicate]
+        ids.append(label)
+    if not 1 <= len(ids) <= 64 or len(set(ids)) != len(ids):
+        raise ValueError(f"{case['name']}: expected 1–64 distinct label IDs")
+    return ids
+
+
 def read_header(src):
     header = src.readline()
     if header.rstrip().lower() != PATTERN_HEADER.rstrip().lower():

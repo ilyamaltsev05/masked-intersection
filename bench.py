@@ -13,6 +13,8 @@ import tempfile
 import time
 import tomllib
 
+from scripts.transpose_graph import case_label_ids
+
 
 DEFAULT_GROUP = ["yago-2s"]
 DEFAULT_WARMUPS = 3
@@ -44,9 +46,7 @@ class RunFailure(Exception):
 def input_paths(run):
     graph = Path(run["graph_dir"])
     query = Path(run["query_dir"])
-    labels = list(run["alphabeth_range"])
-    if not 1 <= len(labels) <= 64 or len(set(labels)) != len(labels):
-        raise ValueError(f"{query}: expected 1–64 distinct label IDs")
+    labels = case_label_ids(run)
     suffix = ".mtx" if (query / f"{labels[0]}.mtx").is_file() else ".txt"
     graph_matrices = [graph / f"{label}{suffix}" for label in labels]
     query_matrices = [query / f"{label}{suffix}" for label in labels]
